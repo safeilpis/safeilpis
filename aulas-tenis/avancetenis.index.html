@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tennis Manager</title>
+<style>
+/* VOICE calma de clube: Apple por dentro, um toque de Airbnb nos cantos e no respiro
+   IDEA a mesa do organizador: quase tudo escondido, o que importa grande e legível
+   PICTURE papel branco, verde-floresta, linhas finas e uma agenda que parece calendário */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0d1310);--bg2:light-dark(#f5f7f6,#151d18);--fg:light-dark(#101a15,#eef3f0);--mute:light-dark(#66756d,#97a79d);
+--line:light-dark(#e4e9e6,#26332b);--g:light-dark(#1d4a37,#6fc59b);--gt:light-dark(#fff,#0b1510);--gs:light-dark(#eaf2ed,#18291f);--gs2:light-dark(#d5e6dc,#21392b);
+--warn:light-dark(#a8470f,#f0a06b);--ws:light-dark(#fbf0e8,#2b1c12);--rain:light-dark(#e9eef3,#17212b);--r:16px;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+svg{display:block;flex:none}
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:760px;margin:0 auto;display:flex;align-items:center;padding:0 12px 0 20px;height:56px;gap:4px}
+.tabs{display:flex;gap:26px;flex:1}
+.tab{height:56px;display:flex;align-items:center;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;padding:0 2px}
+.tab[aria-current=page]{color:var(--fg);border-color:var(--g)}
+.ib{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.ib:active{background:var(--bg2)}
+main{max-width:760px;margin:0 auto;padding:28px 20px 96px}
+@media(min-width:700px){main{padding:40px 32px 120px}.top-in{padding-left:32px}}
+.stack>*+*{margin-top:28px}
+.title{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--mute);font-size:15px}
+.back{display:inline-flex;align-items:center;gap:2px;color:var(--g);font-weight:600;height:44px;margin:-10px 0 0 -8px;padding:0 8px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}
+.stat{display:block;padding:2px 0}
+.stat b{display:block;font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.03em;color:var(--g)}
+.stat span{display:block;margin-top:4px;color:var(--mute);font-size:15px;line-height:1.25}
+.stat.wx{border-left:1px solid var(--line);padding-left:16px}
+.stat.wx .ic{width:34px;height:34px;color:var(--g);margin-bottom:5px}
+.stat.wx.rain .ic,.stat.wx.wet .ic{color:var(--warn)}
+.stat.wx strong{display:block;font-size:17px;line-height:1.25;font-weight:600}
+.cap-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font-size:15px;color:var(--mute)}
+.cap-h b{color:var(--fg);font-weight:600}
+.bar{height:8px;border-radius:99px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--g);transition:width .35s ease}
+.bar.over i{background:var(--warn)}
+.alert{width:100%;display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.alert .ic{color:var(--warn)}
+.alert .t{flex:1;font-weight:600}
+.alert.ok .ic{color:var(--g)}.alert.ok .t{font-weight:500;color:var(--mute)}
+.alert:active{background:var(--bg2)}
+.list{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;border-top:1px solid var(--line)}
+.list>.row:first-child,.list>div:first-child>.row:first-child{border-top:0}
+.row:active{background:var(--bg2)}
+.row .n{flex:1;min-width:0}
+.row .n b{display:block;font-weight:500}
+.row .n small{display:block;color:var(--mute);font-size:14px;line-height:1.3}
+.row .v{color:var(--mute);white-space:nowrap}
+.row .ic{color:var(--mute);width:18px;height:18px}
+.row.plain:active{background:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 20px;border-radius:14px;font-weight:600;border:1px solid var(--line)}
+.btn.p{background:var(--g);color:var(--gt);border-color:var(--g)}
+.btn.p:active{opacity:.85}
+.btn:active{background:var(--bg2)}
+.btn.p:disabled,.btn:disabled{opacity:.4;pointer-events:none}
+.btn.sm{width:auto;min-height:44px;padding:0 16px;font-size:16px}
+.btn.txt{border-color:transparent;color:var(--g)}
+.btn.dng{color:var(--warn);border-color:transparent}
+.lnk{color:var(--g);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--bg2);gap:2px}
+.seg button{flex:1;min-height:40px;padding:0 10px;border-radius:10px;text-align:center;font-weight:500;color:var(--mute);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--fg);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);display:inline-flex;align-items:center;font-weight:500}
+.chip[aria-pressed=true]{background:var(--g);color:var(--gt);border-color:var(--g)}
+.in{width:100%;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.in:focus{outline:2px solid var(--g);outline-offset:-1px}
+textarea.in{height:auto;min-height:120px;padding:12px 14px;resize:vertical}
+.in.num{width:68px;text-align:center;padding:0 6px}
+label.f{display:block}
+.f>span,.lbl{display:block;margin-bottom:8px;font-size:15px;color:var(--mute);font-weight:500}
+.fld+.fld{margin-top:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;width:100%}
+.sw i{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px #0003}
+.sw[aria-pressed=true] i{background:var(--g)}
+.sw[aria-pressed=true] i::after{transform:translateX(20px)}
+.disc{border-top:1px solid var(--line)}
+.disc>.row{min-height:56px;padding-left:0;padding-right:0;border:0}
+.disc .in-b{padding:4px 0 20px}
+.disc .row .v{max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.chev{transition:transform .2s}.open .chev{transform:rotate(90deg)}
+.sec{border-top:1px solid var(--line)}
+.sec>.row{border:0;min-height:60px;padding:10px 0}
+.sec>.row b{font-weight:600}
+.sec-b{padding:2px 0 22px}
+.grp-h{font-size:15px;font-weight:600;color:var(--mute);margin:18px 0 6px}
+.grp-h:first-child{margin-top:0}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border-top:1px solid var(--line)}
+.grp-h+.mrow{border-top:0}
+.mrow .n{flex:1}
+.mrow .n small{display:block;color:var(--mute);font-size:14px}
+.mrow .v{color:var(--mute);text-align:right;font-size:15px;line-height:1.3}
+.mrow .w{font-weight:700}
+.mrow .rk{width:24px;color:var(--mute);font-weight:600}
+.box{padding:16px;border-radius:var(--r);background:var(--gs)}
+.box.w{background:var(--ws)}
+.box p+p{margin-top:8px}
+.box .btn{margin-top:14px;background:var(--bg)}
+.note{color:var(--mute);font-size:15px}
+/* agenda */
+.ag-h{display:flex;align-items:center;gap:8px}
+.ag-h .seg{width:210px;max-width:calc(100% - 56px)}
+.sp{flex:1}
+.wxbar{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--r)}
+.wxbar .ic{color:var(--g)}.wxbar.rain .ic,.wxbar.wet .ic{color:var(--warn)}
+.wxbar .t{flex:1;font-weight:600}.wxbar .t small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.wxbar .v{color:var(--g);font-weight:600;font-size:15px}
+.wxbar:active{background:var(--bg2)}
+.wxp{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;border:1px solid var(--line);border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap}
+.wxp .ic{width:20px;height:20px;color:var(--g)}
+.wxp.rain .ic,.wxp.wet .ic{color:var(--warn)}
+.cal{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cal-h{display:flex;border-bottom:1px solid var(--line);background:var(--bg)}
+.cal-h .ax{width:46px;flex:none}
+.cal-h .cn{flex:1;padding:12px 4px;text-align:center;font-weight:600;font-size:14px;line-height:1.2;border-left:1px solid var(--line)}
+.cal-b{display:flex;position:relative}
+.ax{width:46px;flex:none;position:relative}
+.ax span{position:absolute;right:8px;transform:translateY(-50%);font-size:13px;color:var(--mute)}
+.ax span:first-child{transform:translateY(2px)}
+.col{flex:1;position:relative;border-left:1px solid var(--line)}
+.hl{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
+.off{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,var(--bg2) 0 6px,var(--line) 6px 7px);pointer-events:none}
+.rz{position:absolute;left:0;right:0;background:var(--rain);display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:13px;color:var(--mute);pointer-events:none;border-top:1px dashed var(--mute)}
+.blk{position:absolute;left:3px;right:3px;padding:4px 7px;border-radius:10px;background:var(--gs);border:1px solid var(--gs2);border-left:4px solid var(--g);overflow:hidden;text-align:left;display:block}
+.blk b{display:block;font-size:13px;line-height:1.2;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk.l2 b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.blk small{display:block;font-size:12.5px;line-height:1.25;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.f{background:var(--g);border-color:var(--g);color:var(--gt)}.blk.f small{color:var(--gt);opacity:.85}
+.blk.c{background:var(--bg);border-style:solid;border-left-color:var(--mute)}
+.blk.gh{background:var(--bg);border-style:dashed;border-left-style:dashed;opacity:.9}
+.blk.dn{opacity:.55}
+.blk:active{filter:brightness(.96)}
+.empty{padding:36px 20px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--fg);font-size:18px;margin-bottom:6px}
+/* chave */
+.br{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1.2fr) 20px minmax(0,1.2fr);margin:6px 0 4px}
+.br.two{grid-template-columns:minmax(0,1fr) 20px minmax(0,1.3fr)}
+.br-c{position:relative}
+.br-t{font-size:13px;color:var(--mute);font-weight:600;height:24px}
+.bn{position:absolute;left:0;right:0;border:1px solid var(--line);border-radius:12px;padding:6px 9px;background:var(--bg);overflow:hidden;text-align:left;display:flex;flex-direction:column;justify-content:center}
+.bn b,.bn span{display:block;font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bn b{font-weight:600}.bn span{color:var(--mute)}
+.bn.q{justify-content:center}
+.bn.fin{border-color:var(--g);border-width:2px}
+.bn.w b{color:var(--g)}
+.bn:active{background:var(--bg2)}
+.br svg{width:20px;overflow:visible}
+.br svg path{stroke:var(--mute);fill:none;stroke-width:1.4;opacity:.7}
+/* sheets */
+#sh{position:fixed;inset:0;z-index:20;display:none}
+#sh.on{display:block}
+.scrim{position:absolute;inset:0;background:rgba(10,18,14,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:94vh;max-height:94dvh;background:var(--bg);border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -1px 0 var(--line)}
+.sheet.new{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:700px){.sheet{left:50%;right:auto;bottom:auto;top:50%;width:600px;max-width:calc(100vw - 48px);max-height:88vh;transform:translate(-50%,-50%);border-radius:22px;animation:none;border:1px solid var(--line)}}
+.sh-top{display:flex;align-items:center;gap:4px;padding:10px 10px 4px 10px;min-height:56px}
+.sh-top h2{flex:1;text-align:center;font-size:17px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-top .ib{color:var(--g)}
+.sh-top .ph{width:44px;flex:none}
+.sh-body{padding:12px 20px 28px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sh-foot{padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.sh-foot .two .btn{width:100%}
+.h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.kv:first-child{border-top:0}
+.kv span:first-child{color:var(--mute)}
+.kv span:last-child{text-align:right}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line);align-items:flex-start}
+.tl li:first-child{border-top:0}
+.tl .tm{width:52px;flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.tl .tx{flex:1}
+.tl .tx small{display:block;color:var(--mute);font-size:14px}
+.tl li.dn{opacity:.55}
+.big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.05;color:var(--g)}
+.pair{display:flex;align-items:center;gap:10px}
+.pair .pl{flex:1;padding:14px 12px;border:1px solid var(--line);border-radius:14px;text-align:center;font-weight:600;min-height:56px}
+.pair .pl.w{border-color:var(--g);color:var(--g);border-width:2px}
+.pair .x{color:var(--mute)}
+.sc-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.sc-row .nm{flex:1;color:var(--mute);font-size:15px}
+.sc-row .dash{color:var(--mute)}
+.err{color:var(--warn);font-size:15px;margin-top:10px}
+.ack{padding:16px 0;border-top:1px solid var(--line)}
+.ack:first-child{border-top:0;padding-top:4px}
+.ack b{display:block;margin-bottom:2px}.ack small{display:block;color:var(--mute);font-size:14px;margin-bottom:10px}
+.res p{font-size:19px;line-height:1.35;font-weight:600}
+.res p+p{margin-top:8px}
+.res p.m{font-weight:500;color:var(--mute);font-size:16px}
+.chl{margin-top:8px}
+.chl li{list-style:none;padding:12px 0;border-top:1px solid var(--line);font-size:16px}
+.chl{padding:0}.chl small{display:block;color:var(--mute);font-size:14px}
+.wxr{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r);background:var(--gs)}
+.wxr .ic{width:34px;height:34px;color:var(--g)}
+.wxr.rain,.wxr.wet{background:var(--ws)}.wxr.rain .ic,.wxr.wet .ic{color:var(--warn)}
+.wxr b{display:block;font-size:18px}.wxr small{color:var(--mute);font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--fg);color:var(--bg);border-radius:14px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);font-size:16px;min-height:48px}
+.toast button{color:var(--bg);font-weight:700;text-decoration:underline;padding:0 10px;min-height:44px;display:flex;align-items:center}
+.toast span{padding:6px 0}
+.hide{display:none!important}
+.mt{margin-top:20px}.mt2{margin-top:28px}
+.gap>*+*{margin-top:12px}
+::-webkit-scrollbar{display:none}
+@media(max-width:380px){.stat b{font-size:38px}.title{font-size:27px}}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><nav class="tabs" aria-label="Seções"><button class="tab" data-tab="geral">Geral</button><button class="tab" data-tab="agenda">Agenda</button></nav><button class="ib" data-a="settings" aria-label="Ajustes"></button></div></header>
+<main id="view"></main>
+<div id="sh"></div>
+<script>
+{
+/* ===== Tennis Manager 2.0: estado, formatos, clima e agendamento ===== */
+const KEY='tennis-manager-v2',KEY1='tennis-manager-v1';
+let S,PLAN,W,UNDO=[],OV=null,VER=0;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=s=>{const[a,b]=String(s||'0:0').split(':').map(Number);return(a||0)*60+(b||0)};
+const hm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.round(n%60)).padStart(2,'0');
+const hh=n=>{n=Math.round(n);const h=Math.floor(n/60),m=n%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};
+const brl=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
+const stamp=()=>{const d=new Date();return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const DO={sat:0,sun:1},DAYN={sat:'Sábado 12/12',sun:'Domingo 13/12'},DAYS={sat:'Sáb 12/12',sun:'Dom 13/12'};
+const STG={grp:'Classificatória',sf:'Semifinal',f:'Final'};
+const CRIT={tb:'Partes vencidas (tie-breaks ou sets)',cf:'Confrontos vencidos',saldo:'Saldo de pontos',h2h:'Confronto direto',pf:'Pontos feitos'};
+const ORDER=['tb','s4','s6'];
+
+/* ---------- dados iniciais ---------- */
+function seed(){
+  const t=stamp();let n=0;
+  const P=(name,cat,o={})=>({id:'p'+String(++n).padStart(2,'0'),name,cat,phone:'',sat:{on:true,from:'08:00',to:'18:00'},avSet:false,sun:'pending',venue:'any',pref:'any',mode:'early',referral:false,pay:'pending',confirmed:false,courtesy:false,cBy:'',cCond:'',rain:'yes',sun2:false,status:'active',notes:'',sub:'',hist:[{t,m:'Cadastro criado'}],...o});
+  const am=()=>({on:true,from:'08:00',to:'12:00'}),pm=()=>({on:true,from:'12:00',to:'18:00'});
+  const cz=(cond,rain)=>({courtesy:true,cBy:'Organizador',cCond:cond,rain,pref:'pin'});
+  const ppl=[
+    P('Carol Rabelo','clinic',{sub:'Influencer'}),P('Kamila D’aghetti','clinic',{sub:'Influencer'}),P('Gessica Savoldi','clinic',{sub:'Influencer'}),
+    P('Kelly','clinic',{sub:'Super iniciante'}),P('Bruna','clinic',{sub:'Super iniciante'}),P('Roberto','clinic',{sub:'Super iniciante'}),P('Aninha','clinic',{sub:'Super iniciante',notes:'Criança'}),
+    P('Brett James','A'),P('César','A'),P('Henrique','A'),
+    P('Raphael Corradini','B'),P('James Moreira','B'),P('Luciana','B',{sat:pm(),avSet:true,notes:'Somente sábado à tarde'}),
+    P('Rafaella','B',{sat:am(),avSet:true,notes:'Somente sábado pela manhã'}),P('Bárbara','B',{sat:am(),avSet:true,notes:'Somente sábado pela manhã'}),
+    P('Junh','B',cz('Uso da quadra de Pinheiros','confirm')),P('Michel','B'),
+    P('Renata','C'),P('Rodrigo','C',cz('Uso da quadra de Pinheiros','confirm')),P('Luana','C',cz('Uso da quadra de Pinheiros','confirm')),
+    P('Isabel','C',{status:'cancelled',hist:[{t,m:'Cadastro criado'},{t,m:'Inscrição cancelada'}]}),
+    P('Felipe','I',{notes:'4ª classe'}),P('Vinicius Fazano','I'),
+    P('Carol (convidada)','tbd',{...cz('Uso da quadra de Pinheiros','confirm'),notes:'Vaga adicional, distinta de Carol Rabelo'})
+  ];
+  for(let i=1;i<=10;i++)ppl.push(P('Cliente Pinheiros '+i,'tbd',{...cz('Cliente Pinheiros','no'),notes:'Vaga provisória'}));
+  return{v:2,
+    cats:[{id:'A',name:'Categoria A',kind:'t',fmt:'tb'},{id:'B',name:'Categoria B',kind:'t',fmt:'tb'},{id:'C',name:'Categoria C',kind:'t',fmt:'tb'},{id:'I',name:'Intermediário',kind:'t',fmt:'tb'},{id:'clinic',name:'Clínica de tênis',kind:'clinic'},{id:'tbd',name:'A classificar',kind:'pending'}],
+    people:ppl,
+    venues:{pin:{name:'Pinheiros',full:'Pinheiros — Empreendimento NAEEM',addr:'Rua Capote Valente, 989',covered:false},mor:{name:'Morumbi',full:'Morumbi Tênis Indoor',addr:'',covered:true}},
+    courts:[{id:'pin',name:'Pinheiros',venue:'pin',surface:'Quadra rápida rosa'},{id:'m1',name:'Morumbi Q1',venue:'mor',surface:'Saibro coberto'},{id:'m2',name:'Morumbi Q2',venue:'mor',surface:'Saibro coberto'}],
+    slots:[{id:'s1',court:'pin',day:'sat',from:'08:00',to:'17:00'},{id:'s2',court:'m1',day:'sat',from:'12:00',to:'13:00'},{id:'s3',court:'m1',day:'sat',from:'15:00',to:'18:00'},{id:'s4',court:'m2',day:'sat',from:'13:30',to:'18:00'},{id:'s5',court:'pin',day:'sun',from:'08:00',to:'17:00'}],
+    cfg:{tbMin:15,tbPts:7,tbPerPlayer:4,tbPerMatch:2,s4Min:30,s6Min:45,rest:15,travel:60,step:15,semisFrom:6,finalFrom:3,coveredFirst:true,crit:['tb','saldo','h2h','pf','cf']},
+    fin:{early:215,onsite:230,referral:30,clinic:50,second:50,deadline:'2026-12-06',publish:'2026-12-09'},
+    clinic:{day:'sat',court:'pin',start:'09:00',end:'10:00',max:10,done:false,needs:false,cancelled:false},
+    weather:{events:[],last:null},groups:{},g2:{},pos:{},pos2:{},results:{}};
+}
+function migrate(o){
+  const n=seed(),oc=Object.fromEntries((o.cats||[]).map(c=>[c.id,c]));
+  const stdNames={A:'Iniciante A',B:'Iniciante B',C:'Iniciante C'};
+  const cats=['A','B','C','I'].map(id=>{const c=oc[id],def=n.cats.find(x=>x.id===id);return{id,name:!c||c.name===stdNames[id]||c.name===def.name?def.name:c.name,kind:'t',fmt:'tb'}});
+  (o.cats||[]).filter(c=>c.kind==='t'&&!['A','B','C','I'].includes(c.id)).forEach(c=>cats.push({id:c.id,name:c.name,kind:'t',fmt:'tb'}));
+  cats.push(n.cats.find(x=>x.id==='clinic'),n.cats.find(x=>x.id==='tbd'));
+  const subs={cinf:'Influencer',csup:'Super iniciante'};
+  const people=o.people.map(p=>{const q={...n.people[0],...p};q.avSet=p.avSet??(p.sat&&(p.sat.from!=='08:00'||p.sat.to!=='18:00'||!p.sat.on));q.confirmed=p.confirmed??false;q.sub=p.sub||subs[p.cat]||'';if(subs[p.cat])q.cat='clinic';delete q.cond;return q});
+  const slots=(o.slots||n.slots).map(s=>({...s}));
+  const dd=Object.assign({},n.clinic,o.clinic||{});delete dd.rainAction;dd.done=false;dd.needs=false;dd.cancelled=false;
+  const cfg=Object.assign({},n.cfg,o.cfg||{});delete cfg.koMin;
+  const res={};for(const[k,r]of Object.entries(o.results||{}))res[k]={fmt:'tb',...r};
+  const ev=[];let pos=o.pos||{};
+  if(o.rain&&o.rain.applied){ev.push({id:'w1',day:'sat',type:'rain',at:o.rain.at});if(o.rain.pos)pos=o.rain.pos}
+  return{...n,v:2,cats,people,venues:o.venues||n.venues,courts:o.courts||n.courts,slots,cfg,fin:{...n.fin,...(o.fin||{})},clinic:dd,weather:{events:ev,last:null},groups:o.groups||{},g2:o.g2||{},pos,pos2:o.pos2||{},results:res};
+}
+function load(){
+  try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(o&&o.v===2&&Array.isArray(o.people))return o}}catch(e){}
+  try{const j=localStorage.getItem(KEY1);if(j){const o=JSON.parse(j);if(o&&o.v===1&&Array.isArray(o.people))return migrate(o)}}catch(e){}
+  return seed();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- consultas ---------- */
+const person=id=>S.people.find(p=>p.id===id);
+const pname=id=>person(id)?.name||'?';
+const catOf=id=>S.cats.find(c=>c.id===id)||{id,name:'Sem categoria',kind:'pending'};
+const courtOf=id=>S.courts.find(c=>c.id===id);
+const venueOf=id=>courtOf(id)?.venue;
+const isCov=id=>!!S.venues[venueOf(id)]?.covered;
+const cname=id=>courtOf(id)?.name||'—';
+const vok=(p,c)=>!p||p.venue==='any'||p.venue===venueOf(c);
+const fmtOf=id=>(OV&&OV[id])||catOf(id).fmt||'tb';
+const fdur=f=>f==='s6'?S.cfg.s6Min:f==='s4'?S.cfg.s4Min:S.cfg.tbMin*S.cfg.tbPerMatch;
+const fneed=f=>Math.max(2,Math.ceil(S.cfg.tbPerPlayer*S.cfg.tbMin/fdur(f)));
+const ftxt=f=>f==='s6'?'Sets completos de 6 games, sem vantagem':f==='s4'?'Sets curtos de 4 games, sem vantagem':`${S.cfg.tbPerPlayer} tie-breaks classificatórios por jogador`;
+const frec=f=>f==='s6'?'sets completos sem vantagem':f==='s4'?'sets curtos de 4 games, sem vantagem':`${S.cfg.tbPerPlayer} tie-breaks por jogador`;
+const listFee=p=>{const k=catOf(p.cat).kind;let v=k==='clinic'?S.fin.clinic:(p.mode==='onsite'?S.fin.onsite:S.fin.early);if(k==='t'&&p.referral)v-=S.fin.referral;if(p.sun2)v+=S.fin.second;return Math.max(0,v)};
+const fee=p=>p.courtesy?0:listFee(p);
+const sname=id=>{const p=person(id);if(!p)return'?';const f=p.name.split(' ')[0];return S.people.some(q=>q.id!==id&&q.status==='active'&&q.name.split(' ')[0]===f)?p.name:f};
+const activeIn=id=>S.people.filter(p=>p.status==='active'&&p.cat===id);
+const clinicPeople=()=>S.people.filter(p=>p.status==='active'&&catOf(p.cat).kind==='clinic');
+const catStarted=id=>Object.entries(S.results).some(([k,r])=>k.startsWith(id+'|')&&['done','played','int'].includes(r.st));
+const daysOf=mode=>mode==='d2'?['sun']:['sat','sun'];
+
+/* ---------- clima: eventos sucessivos ---------- */
+function wxCtx(){
+  const o={};
+  for(const d of['sat','sun']){
+    const ev=S.weather.events.filter(e=>e.day===d),blocks=[];
+    let open=null,state='dry',now=null,lastRain=null,since=null;
+    for(const e of ev){const t=tm(e.at);now=t;since=e;
+      if(e.type==='rain'){lastRain=t;if(open===null)open=t;state='rain'}
+      else if(e.type==='stop'){if(open!==null)state='wet'}
+      else if(e.type==='clear'){if(open!==null){blocks.push([open,t]);open=null}state='dry'}}
+    if(open!==null)blocks.push([open,1440]);
+    o[d]={blocks,state,now,since,lastRain,floorCov:now==null?null:Math.max(now,lastRain==null?0:lastRain+S.cfg.travel)};
+  }
+  return o;
+}
+const wxActs=st=>st==='dry'?['rain']:st==='rain'?['stop']:['clear','rain'];
+const WXN={rain:'Começou a chover',stop:'Parou de chover',clear:'Quadra externa liberada'};
+function wxInfo(d){
+  const X=W[d];if(!X.since)return{st:'dry',text:'Sem chuva',sub:'',icon:'sun'};
+  if(X.state==='rain')return{st:'rain',text:`Chovendo desde ${hm(X.blocks[X.blocks.length-1][0])}`,sub:'Quadra de Pinheiros fechada',icon:'rain'};
+  if(X.state==='wet')return{st:'wet',text:`A chuva parou às ${X.since.at}`,sub:'Aguardando liberação da quadra externa',icon:'rain'};
+  return{st:'dry',text:`Quadra externa liberada às ${X.since.at}`,sub:'',icon:'sun'};
+}
+
+/* ---------- janelas de quadra e jogador ---------- */
+const mergeW=w=>{w=w.slice().sort((a,b)=>a[0]-b[0]);const r=[];for(const x of w){const l=r[r.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else r.push([x[0],x[1]])}return r};
+const cut=(w,a,b)=>w.flatMap(([x,y])=>{if(b<=x||a>=y)return[[x,y]];const r=[];if(a>x)r.push([x,a]);if(b<y)r.push([b,y]);return r});
+function cwins(c,d,fresh){
+  let w=mergeW(S.slots.filter(s=>s.court===c&&s.day===d).map(s=>[tm(s.from),tm(s.to)]));
+  const X=W&&W[d];
+  if(X&&!isCov(c))for(const[a,b]of X.blocks)w=cut(w,a,b);
+  if(fresh&&X&&X.now!=null){const f=isCov(c)?X.floorCov:X.now;w=w.map(([x,y])=>[Math.max(x,f),y])}
+  return w.filter(([x,y])=>y>x);
+}
+function pwin(p,d,mode){
+  if(!p)return null;
+  if(d==='sat')return mode==='main'&&p.sat.on?[tm(p.sat.from),tm(p.sat.to)]:null;
+  return mode==='d2'?(p.sun2&&p.sun!=='no'?[0,1440]:null):(p.sun==='yes'?[0,1440]:null);
+}
+function compat(a,b,days,dur){
+  const mode=days.length===1&&days[0]==='sun'?'d2':'main';
+  for(const d of days){const wa=pwin(a,d,mode),wb=pwin(b,d,mode);if(!wa||!wb)continue;const lo=Math.max(wa[0],wb[0]),hi=Math.min(wa[1],wb[1]);if(hi-lo<dur)continue;
+    for(const c of S.courts){if(!vok(a,c.id)||!vok(b,c.id))continue;for(const[x,y]of cwins(c.id,d,true))if(Math.min(hi,y)-Math.max(lo,x)>=dur)return true}}
+  return false;
+}
+
+/* ---------- grupos ---------- */
+function groupsFor(cat,ids,store,G,write){
+  const n=ids.length;if(!n){if(write&&S[store])delete S[store][cat];return[]}
+  let res=null;
+  if(n<=5)res=[ids.slice()];
+  else{
+    const g=Math.ceil(n/4),prev=(S[store]||{})[cat];
+    if(prev&&prev.length===g){
+      const gs=prev.map(x=>x.filter(id=>ids.includes(id)));
+      for(const id of ids.filter(id=>!gs.flat().includes(id))){let bi=0,bs=1e9;gs.forEach((x,i)=>{const k=x.length*10-x.filter(y=>compat(person(id),person(y),['sat'],G)).length;if(k<bs){bs=k;bi=i}});gs[bi].push(id)}
+      const z=gs.map(x=>x.length);if(Math.min(...z)>=3&&Math.max(...z)-Math.min(...z)<=1)res=gs;
+    }
+    if(!res){
+      const mid=id=>{const p=person(id);return p.sat.on?(tm(p.sat.from)+tm(p.sat.to))/2:2000};
+      const ord=ids.slice().sort((a,b)=>mid(a)-mid(b)||ids.indexOf(a)-ids.indexOf(b));
+      const base=Math.floor(n/g),ex=n%g;res=[];let k=0;
+      for(let i=0;i<g;i++){const sz=base+(i<ex?1:0);res.push(ord.slice(k,k+sz));k+=sz}
+    }
+  }
+  if(write)(S[store]??={})[cat]=res;
+  return res;
+}
+
+/* ---------- pareamento: cada jogador recebe N confrontos ---------- */
+function pairUp(ids,need,ok,prefC,baseC){
+  const pk=(a,b)=>a<b?a+'~'+b:b+'~'+a;
+  const rem={...need},over={},cnt=new Map(baseC),used=new Map(),cur=[],short={};
+  let best={cost:Infinity,edges:[],short:{}},cost=0,steps=0;
+  (function rec(){
+    if(++steps>60000||cost>=best.cost+12)return;
+    const a=ids.find(x=>rem[x]>0);
+    if(!a){if(cost<best.cost)best={cost,edges:cur.slice(),short:{...short}};return}
+    const edge=(b,isOver)=>{const k=pk(a,b),c=cnt.get(k)||0,u=used.get(k)||0,pref=prefC.get(k)||0;const add=(isOver?100:0)+10*c-(u<pref?1:0);
+      cur.push([a,b]);rem[a]--;if(isOver)over[b]=(over[b]||0)+1;else rem[b]--;cnt.set(k,c+1);used.set(k,u+1);cost+=add;
+      rec();cost-=add;cnt.set(k,c);used.set(k,u);if(isOver)over[b]--;else rem[b]++;rem[a]++;cur.pop()};
+    const cands=ids.filter(b=>b!==a&&ok(a,b)).sort((x,y)=>(cnt.get(pk(a,x))||0)-(cnt.get(pk(a,y))||0));
+    for(const b of cands)if(rem[b]>0)edge(b,false);
+    for(const b of cands)if(rem[b]<=0&&!(over[b]>0))edge(b,true);
+    rem[a]--;short[a]=(short[a]||0)+1;cost+=1000;rec();cost-=1000;short[a]--;rem[a]++;
+  })();
+  return best;
+}
+
+/* ---------- resultados e classificação ---------- */
+function scoreOf(r){
+  const P=r?.tb||[];
+  if((r?.fmt||'tb')==='tb'){let wa=0,wb=0,pa=0,pb=0;P.forEach(([x,y])=>{x=+x||0;y=+y||0;if(x>y)wa++;else if(y>x)wb++;pa+=x;pb+=y});return{wa,wb,pa,pb}}
+  const x=+(P[0]?.[0])||0,y=+(P[0]?.[1])||0;let wa=x>y?1:0,wb=y>x?1:0,pa=x,pb=y;const d=P[1];
+  if(d&&(d[0]!==''||d[1]!=='')&&(d[0]!=null||d[1]!=null)){const u=+d[0]||0,v=+d[1]||0;if(wa===wb){if(u>v){wa=1;pa++}else if(v>u){wb=1;pb++}}}
+  return{wa,wb,pa,pb};
+}
+function winnerOf(m){const r=S.results[m.id];if(!r||r.st!=='done'||!r.tb?.length)return null;const a=r.a||m.a,b=r.b||m.b,s=scoreOf(r);if(s.wa!==s.wb)return s.wa>s.wb?a:b;if(s.pa!==s.pb)return s.pa>s.pb?a:b;return null}
+function standings(ids,gm){
+  const R={};ids.forEach(id=>R[id]={id,j:0,v:0,tw:0,tl:0,pf:0,pa:0});
+  for(const m of gm){const r=S.results[m.id];if(!r||r.st!=='done'||!r.tb?.length)continue;const s=scoreOf(r),w=winnerOf(m);
+    for(const[p,tw,tl,pf,pc]of[[m.a,s.wa,s.wb,s.pa,s.pb],[m.b,s.wb,s.wa,s.pb,s.pa]]){const x=R[p];if(!x)continue;x.j++;x.tw+=tw;x.tl+=tl;x.pf+=pf;x.pa+=pc;if(w===p)x.v++}}
+  return Object.values(R).sort((x,y)=>cmpRows(x,y,gm));
+}
+function cmpRows(x,y,gm){
+  for(const c of S.cfg.crit){let d=0;
+    if(c==='tb')d=y.tw-x.tw;else if(c==='cf')d=y.v-x.v;else if(c==='saldo')d=(y.pf-y.pa)-(x.pf-x.pa);else if(c==='pf')d=y.pf-x.pf;
+    else if(c==='h2h'&&gm)for(const m of gm){if(!((m.a===x.id&&m.b===y.id)||(m.a===y.id&&m.b===x.id)))continue;const w=winnerOf(m);if(w===x.id)d--;else if(w===y.id)d++}
+    if(d)return d}
+  return 0;
+}
+function remDur(id,F){
+  const r=S.results[id],f=r?.fmt||F,full=fdur(F);if(!r?.tb?.length)return full;
+  if(f==='tb'){const k=r.tb.filter(([x,y])=>Math.max(+x,+y)>=S.cfg.tbPts&&Math.abs(x-y)>=2).length;return Math.max(S.cfg.tbMin,full-k*S.cfg.tbMin)}
+  const G=f==='s6'?6:4,g=(+r.tb[0]?.[0]||0)+(+r.tb[0]?.[1]||0);
+  return Math.max(S.cfg.step,Math.round(full*(1-Math.min(.85,g/(2*G-1)))/S.cfg.step)*S.cfg.step);
+}
+
+/* ---------- construção do plano ---------- */
+function build(mode){
+  const cfg=S.cfg,pre=mode==='d2'?'D2:':'',days=daysOf(mode),store=mode==='d2'?'g2':'groups';
+  const prev=(mode==='d2'?S.pos2:S.pos)||{};
+  const plan={mode,pre,days,matches:[],groups:{},needs:[],notes:[],phases:[],out:{},unplaced:[],ghost:[],clinic:null};
+  const rainy=mode==='main'&&S.weather.events.some(e=>e.type==='rain');
+  const addNeed=(p,why,cat)=>{if(!p)return;const x=plan.needs.find(a=>a.pid===p.id);if(x){if(!x.why.includes(why))x.why+=' · '+why}else plan.needs.push({pid:p.id,why,cat})};
+  const pk=(a,b)=>a<b?a+'~'+b:b+'~'+a;
+  for(const[id,r]of Object.entries(S.results))if(r.st==='int'&&r.ghost&&id.startsWith('D2:')===(mode==='d2'))plan.ghost.push({id,...r.ghost});
+  for(const c of S.cats.filter(c=>c.kind==='t')){
+    const F=fmtOf(c.id),G=fdur(F),N=fneed(F);
+    let act=activeIn(c.id);if(mode==='d2')act=act.filter(p=>p.sun2);
+    const ids=act.map(p=>p.id),groups=groupsFor(c.id,ids,store,G,!OV);
+    plan.groups[c.id]=groups;
+    const prefix=pre+c.id+'|',frozen=[];
+    for(const id of Object.keys(S.results)){if(!id.startsWith(prefix))continue;const q=id.split('|');if(q.length!==4)continue;const st=S.results[id].st;if(!['done','played','int'].includes(st))continue;frozen.push({id,a:q[1],b:q[2],st})}
+    let elig=act;
+    if(rainy){act.filter(p=>p.rain==='no').forEach(p=>addNeed(p,'Não participa em caso de chuva',c.id));elig=act.filter(p=>p.rain!=='no')}
+    const need={};for(const p of elig)need[p.id]=Math.max(0,N-frozen.filter(f=>f.a===p.id||f.b===p.id).length);
+    if(ids.length===1&&mode==='main'){addNeed(act[0],'Sem adversário na categoria',c.id);plan.notes.push({cat:c.id,lvl:'err',text:`Só há 1 jogador em ${c.name}. Una a outra categoria (com sua autorização) ou aguarde nova inscrição.`})}
+    const ok=(x,y)=>compat(person(x),person(y),days,G),pool=[];
+    for(const p of elig){if(!need[p.id]||ids.length<2)continue;if(compat(p,p,days,G))pool.push(p.id);else addNeed(p,rainy?'Sem quadra coberta dentro do horário disponível':'O horário disponível não coincide com as quadras reservadas',c.id)}
+    const prevIds=Object.keys(prev).filter(id=>id.startsWith(prefix)&&id.split('|').length===4&&!frozen.some(f=>f.id===id));
+    const prefC=new Map();prevIds.forEach(id=>{const q=id.split('|'),k=pk(q[1],q[2]);prefC.set(k,(prefC.get(k)||0)+1)});
+    const baseC=new Map();frozen.forEach(f=>{const k=pk(f.a,f.b);baseC.set(k,(baseC.get(k)||0)+1)});
+    const edges=[];let short={};
+    const addE=e=>{edges.push(e);const k=pk(e[0],e[1]);baseC.set(k,(baseC.get(k)||0)+1)};
+    for(const g of groups){const gi=g.filter(id=>pool.includes(id));if(!gi.length)continue;const nd={};gi.forEach(id=>nd[id]=need[id]);const r=pairUp(gi,nd,ok,prefC,baseC);r.edges.forEach(addE);for(const[id,v]of Object.entries(r.short))if(v>0)short[id]=v}
+    if(Object.keys(short).length){
+      const all=elig.filter(p=>compat(p,p,days,G)).map(p=>p.id),nd={};all.forEach(id=>nd[id]=short[id]||0);
+      const r=pairUp(all,nd,ok,prefC,baseC);r.edges.forEach(addE);short=r.short;
+      for(const[id,v]of Object.entries(short))if(v>0)addNeed(person(id),`Sem adversário compatível para ${v} confronto(s)`,c.id);
+    }
+    const taken=new Set(frozen.map(f=>f.id)),maxK=new Map();
+    [...Object.keys(S.results),...Object.keys(prev),...frozen.map(f=>f.id)].filter(id=>id.startsWith(prefix)&&id.split('|').length===4).forEach(id=>{const q=id.split('|'),k=pk(q[1],q[2]);maxK.set(k,Math.max(maxK.get(k)??-1,+q[3]))});
+    const prevBy=new Map();prevIds.sort().forEach(id=>{const q=id.split('|'),k=pk(q[1],q[2]);if(!prevBy.has(k))prevBy.set(k,[]);prevBy.get(k).push(id)});
+    const gi=id=>groups.findIndex(g=>g.includes(id));
+    const mk=(id,a,b,st)=>{const ga=gi(a),gb=gi(b);return{id,cat:c.id,pre,kind:'grp',a,b,g:ga===gb?ga:-1,dur:st==='int'?remDur(id,F):G,deps:[],fixed:st==='done'||st==='played',st,pot:[]}};
+    frozen.forEach(f=>plan.matches.push(mk(f.id,f.a,f.b,f.st)));
+    for(const[x,y]of edges){const a=x<y?x:y,b=x<y?y:x,k=a+'~'+b;let id=(prevBy.get(k)||[]).find(i=>!taken.has(i));if(!id){const kk=(maxK.get(k)??-1)+1;maxK.set(k,kk);id=prefix+a+'|'+b+'|'+kk}taken.add(id);plan.matches.push(mk(id,a,b,''))}
+    const gm=plan.matches.filter(m=>m.cat===c.id&&m.pre===pre&&m.kind==='grp');
+    const reps=new Map();gm.forEach(m=>{const k=pk(m.a,m.b);reps.set(k,(reps.get(k)||0)+1)});
+    const rep=[...reps.entries()].filter(([,v])=>v>1).map(([k])=>k.split('~').map(sname).join(' × '));
+    if(rep.length)plan.notes.push({cat:c.id,lvl:'info',text:`Confronto repetido por falta de adversários compatíveis: ${rep.join(', ')}.`});
+    const n=elig.length,pot=elig.map(p=>p.id),done=gm.length>0&&gm.every(m=>S.results[m.id]?.st==='done');
+    const ranks=groups.map(g=>standings(g.filter(id=>pot.includes(id)),gm));
+    const ko=(id,kind,a,b,la,lb,deps)=>{const r=S.results[id],st=r?.st||'';plan.matches.push({id,cat:c.id,pre,kind,a:r?.a||a||null,b:r?.b||b||null,la,lb,g:-1,dur:st==='int'?remDur(id,F):G,deps,fixed:st==='done'||st==='played',st,pot})};
+    if(n>=Math.max(4,cfg.semisFrom)){
+      let q=null,lab;
+      if(groups.length===2){lab=[['1º G1','2º G2'],['1º G2','2º G1']];if(done)q=[[ranks[0][0]?.id,ranks[1][1]?.id],[ranks[1][0]?.id,ranks[0][1]?.id]]}
+      else if(groups.length===1){lab=[['1º','4º'],['2º','3º']];if(done){const r=ranks[0];q=[[r[0]?.id,r[3]?.id],[r[1]?.id,r[2]?.id]]}}
+      else{lab=[['Classificado 1','Classificado 4'],['Classificado 2','Classificado 3']];if(done){const w=ranks.map(r=>r[0]).filter(Boolean).sort((x,y)=>cmpRows(x,y)),s2=ranks.map(r=>r[1]).filter(Boolean).sort((x,y)=>cmpRows(x,y)),Q=[...w,...s2].slice(0,4);q=[[Q[0]?.id,Q[3]?.id],[Q[1]?.id,Q[2]?.id]]}}
+      const gd=gm.map(m=>m.id);
+      ko(prefix+'SF1','sf',q?.[0][0],q?.[0][1],lab[0][0],lab[0][1],gd);ko(prefix+'SF2','sf',q?.[1][0],q?.[1][1],lab[1][0],lab[1][1],gd);
+      const s1=plan.matches.find(m=>m.id===prefix+'SF1'),s2=plan.matches.find(m=>m.id===prefix+'SF2');
+      ko(prefix+'F','f',winnerOf(s1),winnerOf(s2),'Venc. SF1','Venc. SF2',[s1.id,s2.id]);
+    }else if(n>=Math.max(3,cfg.finalFrom)){
+      let a=null,b=null;if(done){const r=groups.length===1?ranks[0]:ranks.flat().sort((x,y)=>cmpRows(x,y));a=r[0]?.id;b=r[1]?.id}
+      ko(prefix+'F','f',a,b,'1º','2º',gm.map(m=>m.id));
+    }else if(n===2&&mode==='main')plan.notes.push({cat:c.id,lvl:'info',text:'Com 2 jogadores não há fase final: o campeão sai da classificação.'});
+  }
+  if(mode==='main'){
+    const cl=S.clinic,slot={day:cl.day,court:cl.court,s:tm(cl.start),e:tm(cl.end)},cp={st:'pending',pos:null,want:slot,students:clinicPeople().length};
+    if(cl.cancelled)cp.st='cancelled';
+    else if(!cp.students)cp.st='none';
+    else if(cl.done){cp.st='done';cp.pos=slot}
+    else if(!cl.needs&&cwins(slot.court,slot.day,false).some(([a,b])=>slot.s>=a&&slot.e<=b)){cp.st='ok';cp.pos=slot}
+    plan.clinic=cp;
+  }
+  schedule(plan);
+  for(const u of plan.unplaced){const m=u.m,kn=[m.a,m.b].filter(Boolean);if(kn.length)kn.forEach(p=>addNeed(person(p),u.why,m.cat));else plan.phases.push({cat:m.cat,kind:m.kind,why:u.why,pot:m.pot,id:m.id})}
+  for(const m of plan.matches){if(m.kind==='grp'||m.fixed)continue;const o=plan.out[m.id];if(!o||(m.a&&m.b))continue;
+    const bad=m.pot.filter(p=>{const w=pwin(person(p),o.day,mode);return!w||o.s<w[0]||o.e>w[1]});
+    if(bad.length)plan.notes.push({cat:m.cat,lvl:'warn',who:bad,text:`${STG[m.kind]} às ${hm(o.s)}: ${bad.map(sname).join(' e ')} ${bad.length>1?'não podem jogar nesse horário':'não pode jogar nesse horário'}, caso ${bad.length>1?'se classifiquem':'se classifique'}.`})}
+  return plan;
+}
+
+/* ---------- agenda automática ---------- */
+function schedule(plan){
+  const prev=(plan.mode==='d2'?S.pos2:S.pos)||{};
+  const lock=Object.fromEntries(Object.entries(prev).filter(([,v])=>v.lock));
+  let best=null;
+  for(const[pv,relax]of[[prev,false],[prev,true],[lock,false],[lock,true]]){
+    if(relax&&!S.cfg.coveredFirst)continue;
+    const r=attempt(plan,pv,relax);
+    if(!best||r.unplaced.length<best.unplaced.length)best=r;
+    if(!best.unplaced.length)break;
+  }
+  plan.out=best.out;plan.unplaced=best.unplaced;plan.occ=best.occ;
+  if(plan.clinic){plan.clinic.st=best.cst;plan.clinic.pos=best.cpos;if(best.cst==='moved')plan.clinic.commit={day:best.cpos.day,court:best.cpos.court,start:hm(best.cpos.s),end:hm(best.cpos.e),needs:false}}
+}
+function attempt(plan,sticky,relax){
+  const mode=plan.mode,days=plan.days,cfg=S.cfg,step=cfg.step,out={},occ={},busy={},unplaced=[];
+  const full=(mode==='d2'?S.pos2:S.pos)||{},K=(d,c)=>d+'|'+c,known=m=>[m.a,m.b].filter(Boolean);
+  const freeC=(d,c,s,e)=>!(occ[K(d,c)]||[]).some(x=>s<x[1]&&x[0]<e);
+  const put=(m,d,c,s,e,x={})=>{(occ[K(d,c)]??=[]).push([s,e,m.id]);known(m).forEach(p=>(busy[p]??=[]).push({d,s,e,v:venueOf(c)}));out[m.id]={day:d,court:c,s,e,...x}};
+  const pfree=(p,d,s,e,v)=>(busy[p]||[]).every(b=>{if(b.d!==d)return true;const g=b.v===v?cfg.rest:cfg.travel;return e+g<=b.s||b.e+g<=s});
+  const pav=(p,d,s,e,c)=>{const P=person(p),w=pwin(P,d,mode);return!!w&&s>=w[0]&&e<=w[1]&&vok(P,c)};
+  const depMiss=m=>m.deps.some(id=>!out[id]);
+  const depOk=(m,d,s,c)=>{if(!m.deps.length)return true;const v=venueOf(c);for(const id of m.deps){const o=out[id];if(!o)return false;if(o.virtual)continue;if(DO[o.day]>DO[d])return false;if(o.day===d&&s<o.e+(venueOf(o.court)===v?cfg.rest:cfg.travel))return false}return true};
+  const sunOk=(m,d)=>d!=='sun'||mode==='d2'||known(m).length===2||m.pot.every(p=>person(p)?.sun==='yes');
+  const valid=(m,d,c,s,fresh)=>{const e=s+m.dur;if(!cwins(c,d,fresh).some(([x,y])=>s>=x&&e<=y))return false;if(!freeC(d,c,s,e))return false;for(const p of known(m))if(!pav(p,d,s,e,c)||!pfree(p,d,s,e,venueOf(c)))return false;return sunOk(m,d)&&depOk(m,d,s,c)};
+  const stress=S.weather.events.length>0;
+  const prio=m=>stress?known(m).reduce((a,p)=>{const P=person(p);return a+(P&&!P.courtesy&&P.pay!=='refunded'?2:0)+(P&&P.rain==='yes'?1:0)},0):0;
+  const cost=(m,d,c,s)=>{let k=(d==='sun'?1e5:0)+s;const v=venueOf(c);if(!isCov(c))k+=m.kind!=='grp'?45:cfg.coveredFirst&&!relax?600:30;
+    for(const p of known(m)){const P=person(p);if(P&&P.pref!=='any'&&P.pref!==v)k+=700;for(const b of busy[p]||[])if(b.d===d&&b.v!==v)k+=650}
+    if(m.kind!=='grp')for(const x of plan.matches)if(x!==m&&x.kind!=='grp'&&x.cat===m.cat&&x.pre===m.pre&&out[x.id]&&venueOf(out[x.id].court)!==v)k+=650;
+    if(known(m).length<2)for(const p of m.pot){const w=pwin(person(p),d,mode);if(!w||s<w[0]||s+m.dur>w[1])k+=300}
+    if(m.kind==='grp')for(const x of plan.matches){const ox=out[x.id];if(x!==m&&x.cat===m.cat&&x.kind==='grp'&&ox&&ox.court===c&&ox.day===d&&((s>=ox.e&&s-ox.e<=cfg.rest)||(ox.s>=s+m.dur&&ox.s-(s+m.dur)<=cfg.rest))){k-=50;break}}
+    return k};
+  const opts=m=>{let n=0;for(const d of days)for(const c of S.courts)for(const[x,y]of cwins(c.id,d,true))for(let s=Math.ceil(x/step)*step;s+m.dur<=y;s+=step)if(known(m).every(p=>pav(p,d,s,s+m.dur,c.id)))n++;return n};
+  const cl=plan.clinic;let cpos=null,cst=cl?.st;
+  if(cl&&(cst==='ok'||cst==='done')){cpos=cl.pos;(occ[K(cpos.day,cpos.court)]??=[]).push([cpos.s,cpos.e,'clinic'])}
+  const ms=plan.matches;
+  for(const m of ms.filter(m=>m.fixed)){const o=full[m.id];if(o&&o.court&&!o.virtual)put(m,o.day,o.court,o.s,o.e||o.s+m.dur,{fixed:true});else out[m.id]={day:'sat',court:null,s:0,e:0,virtual:true}}
+  const rest=ms.filter(m=>!m.fixed),moved=new Set();
+  const stk=rest.filter(m=>sticky[m.id]&&m.st!=='int').sort((x,y)=>{const a=sticky[x.id],b=sticky[y.id];return(b.lock?1:0)-(a.lock?1:0)||DO[a.day]-DO[b.day]||a.s-b.s});
+  for(const m of stk){const o=sticky[m.id];if(valid(m,o.day,o.court,o.s,false))put(m,o.day,o.court,o.s,o.s+m.dur,{lock:!!o.lock});else moved.add(m.id)}
+  const todo=rest.filter(m=>!out[m.id]),tight=new Map(todo.map(m=>[m.id,opts(m)])),KO={grp:0,sf:1,f:2};
+  todo.sort((x,y)=>KO[x.kind]-KO[y.kind]||(y.st==='int')-(x.st==='int')||prio(y)-prio(x)||tight.get(x.id)-tight.get(y.id));
+  const why=m=>{let any=false;
+    outer:for(const d of days)for(const c of S.courts)for(const[x,y]of cwins(c.id,d,true))for(let s=Math.ceil(x/step)*step;s+m.dur<=y;s+=step)if(known(m).every(p=>pav(p,d,s,s+m.dur,c.id))&&sunOk(m,d)){any=true;break outer}
+    if(!any)return known(m).length?'Não há janela comum entre os horários dos jogadores e as quadras disponíveis':'Não há quadra disponível nessa janela';
+    if(depMiss(m))return'Depende de confrontos que ficaram sem horário';
+    if(m.deps.length&&known(m).length<2&&mode==='main'){const np=m.pot.filter(p=>person(p)?.sun!=='yes');if(np.length&&S.slots.some(s=>s.day==='sun'))return np.length>2?`Precisaria ser no domingo, e ${np.length} jogadores ainda não confirmaram domingo`:`Precisaria ser no domingo, e ${np.map(sname).join(' e ')} ainda não confirmou domingo`}
+    return'As quadras disponíveis já estão ocupadas nas janelas possíveis'};
+  for(const m of todo){let best=null;
+    for(const d of days)for(const c of S.courts)for(const[x,y]of cwins(c.id,d,true))for(let s=Math.ceil(x/step)*step;s+m.dur<=y;s+=step){if(!valid(m,d,c.id,s,true))continue;const k=cost(m,d,c.id,s);if(!best||k<best.k)best={k,d,c:c.id,s}}
+    if(best)put(m,best.d,best.c,best.s,best.s+m.dur,{moved:moved.has(m.id)||m.st==='int'});
+    else unplaced.push({m,why:why(m)})}
+  if(cl&&cst==='pending'){
+    const dur=tm(S.clinic.end)-tm(S.clinic.start),day=S.clinic.day,want=tm(S.clinic.start);let best=null;
+    for(const c of S.courts)for(const[x,y]of cwins(c.id,day,true))for(let s=Math.ceil(x/step)*step;s+dur<=y;s+=step)if(freeC(day,c.id,s,s+dur)){const k=Math.abs(s-want)+(c.id===S.clinic.court?0:30);if(!best||k<best.k)best={k,c:c.id,s}}
+    if(best){cpos={day,court:best.c,s:best.s,e:best.s+dur};cst='moved';(occ[K(day,best.c)]??=[]).push([best.s,best.s+dur,'clinic'])}else cst='suspended';
+  }
+  return{out,unplaced,occ,cpos,cst};
+}
+function posOf(plan){const o={};for(const[id,x]of Object.entries(plan.out))if(!x.virtual&&x.court)o[id]={day:x.day,court:x.court,s:x.s,e:x.e,...(x.lock?{lock:true}:{})};return o}
+function recalc(){
+  W=wxCtx();VER++;
+  const main=build('main');S.pos=posOf(main);
+  if(main.clinic?.commit)Object.assign(S.clinic,main.clinic.commit);
+  const sunUsed=Object.values(main.out).some(o=>o.day==='sun'&&!o.virtual);
+  let d2=null;
+  if(!sunUsed){d2=build('d2');S.pos2=posOf(d2)}else S.pos2={};
+  PLAN={main,d2,sunUsed};
+}
+
+/* ---------- métricas, recomendações ---------- */
+const sum=w=>w.reduce((a,[x,y])=>a+y-x,0);
+function capacity(day){
+  const pl=PLAN.main;let tot=0,avail=0,used=0;
+  for(const c of S.courts){const full=mergeW(S.slots.filter(s=>s.court===c.id&&s.day===day).map(s=>[tm(s.from),tm(s.to)]));tot+=sum(full);avail+=sum(cwins(c.id,day,false))}
+  for(const o of Object.values(pl.out))if(!o.virtual&&o.day===day&&o.court)used+=o.e-o.s;
+  const cp=pl.clinic;if(cp?.pos&&cp.pos.day===day&&cp.st!=='cancelled')used+=cp.pos.e-cp.pos.s;
+  return{tot,avail,used:Math.min(used,Math.max(avail,used))};
+}
+const withFmt=(ov,fn)=>{const k=OV;OV=ov;try{return fn()}finally{OV=k}};
+let REC={ver:-1,map:{}};
+function recFor(id){
+  if(REC.ver!==VER)REC={ver:VER,map:{}};
+  if(REC.map[id])return REC.map[id];
+  const c=catOf(id),cur=c.fmt||'tb',started=catStarted(id),n=activeIn(id).length,base=PLAN.main;
+  let best=cur,why='';
+  if(started)why='started';
+  else if(n<2)why='few';
+  else{
+    const mineOf=pl=>pl.unplaced.filter(u=>u.m.cat===id).length+pl.needs.filter(x=>x.cat===id).length+pl.phases.filter(x=>x.cat===id).length;
+    const sunN=pl=>Object.values(pl.out).filter(o=>o.day==='sun'&&!o.virtual).length,bm=mineOf(base);
+    for(const f of['s6','s4']){if(ORDER.indexOf(f)<=ORDER.indexOf(cur))continue;
+      const pl=withFmt({[id]:f},()=>build('main'));
+      if(mineOf(pl)<=bm&&pl.unplaced.length<=base.unplaced.length&&pl.needs.length<=base.needs.length&&sunN(pl)<=sunN(base)){best=f;break}}
+    if(best===cur&&cur==='tb')why='tight';
+  }
+  return REC.map[id]={cur,best,why,started,n};
+}
+function advice(){
+  const pl=PLAN.main;if(!pl.unplaced.length&&!pl.needs.length)return null;
+  for(const c of S.cats.filter(c=>c.kind==='t'&&(c.fmt||'tb')!=='tb'&&!catStarted(c.id))){
+    const t=withFmt({[c.id]:'tb'},()=>build('main'));
+    if(t.unplaced.length<pl.unplaced.length||t.needs.length<pl.needs.length)return{cat:c.id,text:`Voltar ${c.name} aos tie-breaks libera horário nas quadras.`};
+  }
+  return null;
+}
+
+/* ---------- clima: itens a confirmar e proposta ---------- */
+function ackItems(day,at){
+  const pl=PLAN.main,items=[];
+  for(const m of pl.matches){if(m.fixed||!m.a||!m.b)continue;const o=pl.out[m.id];if(!o||o.virtual||o.day!==day||isCov(o.court)||o.s>=at)continue;items.push({id:m.id,m,o,def:o.e>at?'int':null})}
+  const c=pl.clinic;if(c?.pos&&c.st==='ok'&&c.pos.day===day&&!isCov(c.pos.court)&&c.pos.s<at)items.push({id:'clinic',clinic:true,o:c.pos,def:c.pos.e>at?'int':null});
+  return items.sort((a,b)=>a.o.s-b.o.s);
+}
+function applyAck(items,ack,part){
+  for(const it of items){const a=ack[it.id];if(!a)continue;
+    if(it.clinic){if(a==='done'||a==='int')S.clinic.done=true;else S.clinic.needs=true;continue}
+    const m=it.m,F=fmtOf(m.cat),old=S.results[m.id]||{};
+    if(a==='done')S.results[m.id]={st:'played',tb:old.tb||[],fmt:old.fmt||F,at:stamp(),a:m.a,b:m.b};
+    else if(a==='int'){const tb=(part[m.id]||[]).filter(t=>t&&(t[0]!==''||t[1]!=='')).map(t=>[+t[0]||0,+t[1]||0]);S.results[m.id]={st:'int',tb:tb.length?tb:(old.tb||[]),fmt:old.fmt||F,ghost:{day:it.o.day,court:it.o.court,s:it.o.s,e:it.o.e},at:stamp(),a:m.a,b:m.b}}
+    else delete S.pos[m.id];
+  }
+}
+const labelOf=o=>o?`${DAYS[o.day]} ${hm(o.s)} · ${cname(o.court)}`:'';
+function diffPlan(plan,bpos){
+  const ch=[],pl=new Set();
+  for(const m of plan.matches){if(m.fixed)continue;const o=plan.out[m.id],b=bpos[m.id];
+    if(!o){if(b)ch.push({id:m.id,m,from:b,to:null,kind:'unplaced'});continue}
+    if(b&&b.day===o.day&&b.court===o.court&&b.s===o.s)continue;
+    ch.push({id:m.id,m,from:b||null,to:o,kind:b?(o.day==='sun'?'sun':'moved'):'new'});[m.a,m.b].filter(Boolean).forEach(p=>pl.add(p))}
+  for(const id of Object.keys(bpos)){if(plan.matches.some(m=>m.id===id)||S.results[id])continue;const q=id.split('|'),m={id,a:q[1],b:q[2],cat:q[0].replace('D2:','')};ch.push({id,m,from:bpos[id],to:null,kind:'removed'});[q[1],q[2]].forEach(p=>person(p)&&pl.add(p))}
+  const needs=new Set(plan.needs.map(n=>n.pid));
+  return{ch,changed:[...pl].filter(p=>!needs.has(p)&&person(p)?.status==='active')};
+}
+function proposal(wx,items,ack,part){
+  const snap=JSON.stringify(S),bpos=clone(S.pos||{});let res;
+  try{
+    S.weather.events.push({id:'wx',day:wx.day,type:wx.type,at:wx.at});
+    applyAck(items,ack,part);
+    W=wxCtx();
+    const plan=build('main'),d=diffPlan(plan,bpos);
+    const conf=S.people.filter(p=>p.status==='active'&&catOf(p.cat).kind==='t'&&p.rain==='confirm'&&plan.matches.some(m=>(m.a===p.id||m.b===p.id)&&!m.fixed&&plan.out[m.id]));
+    res={plan,ch:d.ch,changed:d.changed,needs:plan.needs.map(n=>n.pid),phases:new Set(plan.phases.map(x=>x.cat)).size,clinic:plan.clinic?{st:plan.clinic.st,pos:plan.clinic.pos}:null,conf:wx.type==='rain'?conf.map(p=>p.id):[],ghosts:items.filter(i=>ack[i.id]==='int').length};
+  }finally{S=JSON.parse(snap);W=wxCtx()}
+  return res;
+}
+
+/* ---------- validação de uma troca manual ---------- */
+function checkMove(pl,m,d,c,s){
+  const e=s+m.dur,er=[],cfg=S.cfg;
+  if(!cwins(c,d,false).some(w=>s>=w[0]&&e<=w[1]))er.push(`${cname(c)} não está reservada ou está fechada pela chuva de ${hm(s)} a ${hm(e)}.`);
+  for(const x of pl.matches){if(x.id===m.id)continue;const o=pl.out[x.id];if(!o||o.virtual||o.day!==d)continue;
+    if(o.court===c&&s<o.e&&o.s<e)er.push(`A quadra está ocupada por ${sname(x.a)||x.la} × ${sname(x.b)||x.lb} (${hm(o.s)}–${hm(o.e)}).`);
+    for(const p of[m.a,m.b].filter(Boolean))if(x.a===p||x.b===p){const g=venueOf(o.court)===venueOf(c)?cfg.rest:cfg.travel;if(s<o.e+g&&o.s<e+g)er.push(`${pname(p)} joga ${hm(o.s)}–${hm(o.e)} em ${cname(o.court)}; precisa de ${g} min entre os jogos${g===cfg.travel?' (deslocamento)':''}.`)}
+    if(m.kind!=='grp'&&m.deps.includes(x.id)&&o.e+(venueOf(o.court)===venueOf(c)?cfg.rest:cfg.travel)>s)er.push(`Precisa começar depois de ${sname(x.a)||x.la} × ${sname(x.b)||x.lb} (termina ${hm(o.e)}).`);
+    if(x.kind!=='grp'&&x.deps.includes(m.id)&&e+(venueOf(o.court)===venueOf(c)?cfg.rest:cfg.travel)>o.s)er.push(`A ${STG[x.kind].toLowerCase()} está marcada para ${hm(o.s)}; este jogo precisa terminar antes.`)}
+  const cp=pl.clinic?.pos;if(cp&&cp.day===d&&cp.court===c&&s<cp.e&&cp.s<e)er.push(`A clínica ocupa ${cname(c)} de ${hm(cp.s)} a ${hm(cp.e)}.`);
+  for(const p of[m.a,m.b].filter(Boolean)){const P=person(p),w=pwin(P,d,pl.mode);if(!w)er.push(`${P.name} não está disponível em ${DAYN[d]}.`);else if(s<w[0]||e>w[1])er.push(`${P.name} só está disponível das ${hm(w[0])} às ${hm(Math.min(w[1],1439))}.`);if(!vok(P,c))er.push(`${P.name} só joga em ${S.venues[P.venue].name}.`)}
+  return[...new Set(er)];
+}
+
+/* ===== Interface: base, Geral, categoria, clínica, Agenda ===== */
+const IC={
+chev:'<path d="M9 6l6 6-6 6"/>',chevL:'<path d="M15 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+rain:'<path d="M17 15.5a4 4 0 000-8 6 6 0 00-11.5 1.6A3.5 3.5 0 006.5 15.500z"/><path d="M8 18.5l-1 2.5M12.500 18.500l-1 2.500M17 18.500l-1 2.500"/>',
+warn:'<path d="M12 3.500l9.500 16.500h-19z"/><path d="M12 10v4.500M12 17.200h.01"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.800 2.800L16 9.500"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const U={tab:'geral',cat:null,day:'sat',open:{},sheets:[],toast:null};
+const pl_=(n,a,b)=>n===1?a:b;
+const tPlayers=()=>S.people.filter(p=>p.status==='active'&&catOf(p.cat).kind==='t');
+const nPend=()=>S.people.filter(p=>p.status==='active'&&catOf(p.cat).kind==='pending').length;
+const sc=s=>s==null?'':String(s);
+const dtxt=o=>o?`${DAYS[o.day]} ${hm(o.s)}`:'';
+const availText=p=>{if(!p.sat.on)return'Não joga no sábado';const a=p.sat.from,b=p.sat.to;if(a==='08:00'&&b==='18:00')return'';if(a==='08:00'&&b==='12:00')return'Só de manhã';if(a==='12:00'&&b==='18:00')return'Só à tarde';return`${a}–${b}`};
+const geralDay=()=>(!W.sat.since&&W.sun.since)?'sun':'sat';
+const matchById=id=>{for(const P of[PLAN.main,PLAN.d2]){if(!P)continue;const m=P.matches.find(m=>m.id===id);if(m)return{m,P,o:P.out[id]}}return null};
+const scoreTxt=m=>{const r=S.results[m.id];if(!r||!r.tb?.length)return'';const s=scoreOf(r);return(r.fmt||'tb')==='tb'?`${s.wa}–${s.wb}`:`${s.pa}–${s.pb}`};
+const toastShow=(msg,undo)=>{U.toast={msg,undo};clearTimeout(toastShow.t);toastShow.t=setTimeout(()=>{U.toast=null;renderToast()},undo?7000:3200);renderToast()};
+
+/* ---------- problema único ---------- */
+function problem(){
+  const pl=PLAN.main,n=new Set(pl.needs.map(x=>x.pid)).size;
+  if(n)return{text:n===1?'1 jogador precisa de uma nova programação.':`${n} jogadores precisam de uma nova programação.`};
+  const phc=[...new Set(pl.phases.map(x=>x.cat))],ph=phc.length;
+  if(ph)return{text:ph===1?`A fase final de ${catOf(phc[0]).name} ainda não tem horário.`:`${ph} fases finais ainda não têm horário.`};
+  if(pl.clinic?.st==='suspended')return{text:'A clínica está sem quadra disponível.'};
+  return null;
+}
+function solution(){
+  const pl=PLAN.main,nd=pl.needs,names=[...new Set(nd.map(x=>sname(x.pid)))],j=(a=>a.length>2?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a.join(' e '))(names);
+  const has=t=>nd.some(x=>x.why.includes(t))||pl.phases.some(x=>x.why.includes(t));
+  const ad=advice();
+  if(ad)return{text:ad.text,btn:'Voltar aos tie-breaks',act:{a:'fmtGo',cat:ad.cat,f:'tb'}};
+  if(has('Não participa em caso de chuva'))return{text:`Remarque ${j} para o domingo, sem custo extra, ou ofereça devolução.`};
+  if(has('domingo'))return{text:`Confirme com ${j||'os jogadores'} se podem jogar no domingo. Isso resolve a programação.`};
+  if(has('Sem adversário na categoria'))return{text:'Só há um jogador nessa categoria. Mova o cadastro para outra categoria, com a sua autorização, ou aguarde nova inscrição.'};
+  if(has('Sem quadra coberta'))return{text:`Use o domingo para ${j}, sem custo extra, ou reserve mais horário em quadra coberta.`};
+  if(has('ocupadas'))return{text:`Faltam cerca de ${hh(Math.ceil(pl.unplaced.reduce((a,u)=>a+u.m.dur,0)/30)*30)} de quadra. Reserve mais horário ou use o domingo, sem custo extra.`};
+  if(has('janela')||has('compatível')||has('coincide'))return{text:`Peça a ${j||'os jogadores'} para ampliar a disponibilidade ou reserve mais horário nas quadras.`};
+  const miss=pl.unplaced.reduce((a,u)=>a+u.m.dur,0);
+  return{text:miss?`Faltam cerca de ${hh(Math.ceil(miss/30)*30)} de quadra. Reserve mais horário ou use o domingo, sem custo extra.`:'Reserve mais horário nas quadras ou use o domingo.'};
+}
+const capPct=()=>{const c=capacity('sat'),pl=PLAN.main;let p=c.avail<=0?100:Math.round(c.used/c.avail*100);if(pl.unplaced.length||pl.needs.length)p=100;return Math.min(100,p)};
+
+/* ---------- Geral ---------- */
+function alertH(){
+  const pr=problem();
+  if(pr)return`<button class="alert" data-a="needs">${ic('warn')}<span class="t">${esc(pr.text)}</span>${ic('chev')}</button>`;
+  return'';
+}
+function vGeral(){
+  const nT=tPlayers().length,nC=clinicPeople().length,d=geralDay(),wi=wxInfo(d),p=capPct();
+  const rows=S.cats.map(c=>{
+    const n=S.people.filter(q=>q.status==='active'&&q.cat===c.id).length;let name=esc(c.name),sub='',v;
+    if(c.kind==='clinic')v=`${n}/${S.clinic.max} alunos`;
+    else if(c.kind==='pending'){v=`${n}`;sub='Vagas ou registros provisórios'}
+    else v=`${n} ${pl_(n,'jogador','jogadores')}`;
+    return`<button class="row" data-a="cat" data-id="${esc(c.id)}"><span class="n"><b>${name}</b>${sub?`<small>${sub}</small>`:''}</span><span class="v">${v}</span>${ic('chev')}</button>`}).join('');
+  return`<div class="stack">
+<h1 class="title">Tennis Manager</h1>
+<div class="stats">
+<div class="stat"><b>${nT}</b><span>${pl_(nT,'jogador','jogadores')} no torneio</span></div>
+<div class="stat"><b>${nC}</b><span>${pl_(nC,'aluno','alunos')} na clínica</span></div>
+<button class="stat wx ${wi.st}" data-a="wx" data-day="${d}">${ic(wi.icon)}<span>${esc((d==='sun'?'Domingo: ':'')+wi.text)}</span></button>
+</div>
+<div><div class="cap-h"><span>Capacidade do sábado</span><b>${p}%</b></div><div class="bar ${p>=100?'over':''}"><i style="width:${p}%"></i></div></div>
+${alertH()}
+<div class="list">${rows}</div>
+<button class="btn p" data-a="add">${ic('plus')}Adicionar participante</button>
+</div>`;
+}
+
+/* ---------- blocos e resumo de categoria ---------- */
+const catSpan=id=>{const P=PLAN.main,os=P.matches.filter(m=>m.cat===id).map(m=>P.out[m.id]).filter(o=>o&&!o.virtual);if(!os.length)return null;const day=os.some(o=>o.day==='sun')?'sun':'sat',first=os.some(o=>o.day==='sat')?os.filter(o=>o.day==='sat'):os;return{s:Math.min(...first.map(o=>o.s)),e:Math.max(...os.filter(o=>o.day===day).map(o=>o.e)),day}};
+function fmtMsg(id){
+  const r=recFor(id),c=catOf(id);
+  if(r.started)return{text:`Formato mantido: ${ftxt(r.cur)}. As partidas já começaram.`,btn:false,cur:r.cur};
+  if(r.n<2)return{text:r.n?'Cadastre mais jogadores para definir o formato.':'Ainda não há jogadores nesta categoria.',btn:false,cur:r.cur};
+  if(r.best!==r.cur)return{text:`${c.name}: recomendamos ${frec(r.best)}. ${r.best==='s6'?'Há tempo suficiente.':'Cabe no tempo das quadras.'}`,btn:true,best:r.best,cur:r.cur};
+  if(r.cur==='tb')return{text:`${c.name}: mantemos ${frec('tb')}, o formato que cabe no tempo disponível.`,btn:false,cur:r.cur};
+  return{text:`${c.name}: formato atual — ${frec(r.cur)}.`,btn:false,cur:r.cur};
+}
+const sec=(k,t,b)=>`<div class="sec ${U.open[k]?'open':''}"><button class="row plain" data-a="tg" data-k="${k}"><span class="n"><b>${t}</b></span>${ic('chev','chev')}</button>${U.open[k]?`<div class="sec-b">${b}</div>`:''}</div>`;
+function whenTxt(m){const o=matchById(m.id)?.P.out[m.id];if(m.fixed&&(!o||o.virtual))return'Concluído';return o&&!o.virtual?`${o.day==='sun'?'Dom ':''}${hm(o.s)} · ${cname(o.court)}`:'Sem horário'}
+function matchRow(m,P){
+  const o=P.out[m.id],r=S.results[m.id],w=winnerOf(m),a=m.a?sname(m.a):(m.la||'A definir'),b=m.b?sname(m.b):(m.lb||'A definir');
+  const nm=(id,t)=>id&&w===id?`<span class="w">${esc(t)}</span>`:esc(t);
+  let v;if(r?.st==='done')v=scoreTxt(m);else if(r?.st==='played')v='Registrar placar';else if(r?.st==='int')v='Interrompido';else v=o&&!o.virtual?`${o.day==='sun'?'Dom ':''}${hm(o.s)}<br>${esc(cname(o.court))}`:'Sem horário';
+  return`<button class="mrow" data-a="match" data-id="${esc(m.id)}"><span class="n">${nm(m.a,a)} × ${nm(m.b,b)}</span><span class="v">${v}</span></button>`;
+}
+function bracketH(id){
+  const P=PLAN.main,ms=P.matches.filter(m=>m.cat===id&&m.kind!=='grp'),sf=ms.filter(m=>m.kind==='sf').sort((a,b)=>a.id<b.id?-1:1),f=ms.find(m=>m.kind==='f');
+  if(!f&&!sf.length)return'';
+  const ROW=78,hasSF=sf.length===2,H=hasSF?ROW*4:ROW*2,CH=hasSF?52:52,KH=70;
+  const con=(y1,y2)=>`M0 ${y1}H10M0 ${y2}H10M10 ${y1}V${y2}M10 ${(y1+y2)/2}H20`;
+  const qcard=(pid,lab,sub,y)=>`<div class="bn q" style="top:${24+y-CH/2}px;height:${CH}px">${pid?`<b>${esc(sname(pid))}</b><span>${esc(sub)}</span>`:`<b style="color:var(--mute);font-weight:500">${esc(lab)}</b>`}</div>`;
+  const kcard=(m,y,fin)=>{const o=P.out[m.id],w=winnerOf(m),r=S.results[m.id];
+    const nm=(pid,lab)=>pid?(w===pid?`<b style="color:var(--g)">${esc(sname(pid))}</b>`:`<b>${esc(sname(pid))}</b>`):`<span>${esc(lab)}</span>`;
+    const when=r?.st==='done'?scoreTxt(m):(o&&!o.virtual?`${o.day==='sun'?'Dom ':''}${hm(o.s)} · ${cname(o.court)}`:'Sem horário');
+    return`<button class="bn ${fin?'fin':''}" data-a="match" data-id="${esc(m.id)}" style="top:${24+y-KH/2}px;height:${KH}px">${nm(m.a,m.la)}${nm(m.b,m.lb)}<span>${esc(when)}</span></button>`};
+  let c1='',c2='',c3='',s1='',s2='';
+  if(hasSF){
+    const q=[[sf[0],'a'],[sf[0],'b'],[sf[1],'a'],[sf[1],'b']];
+    c1=q.map(([m,k],i)=>qcard(m[k],m[k==='a'?'la':'lb'],m[k==='a'?'la':'lb'],ROW*i+ROW/2)).join('');
+    c2=kcard(sf[0],ROW,false)+kcard(sf[1],ROW*3,false);
+    c3=f?kcard(f,ROW*2,true):'';
+    s1=`<path d="${con(ROW/2,ROW*1.5)}"/><path d="${con(ROW*2.5,ROW*3.5)}"/>`;
+    s2=`<path d="${con(ROW,ROW*3)}"/>`;
+  }else{
+    c1=qcard(f.a,f.la,f.la,ROW/2)+qcard(f.b,f.lb,f.lb,ROW*1.5);
+    c2=kcard(f,ROW,true);
+    s1=`<path d="${con(ROW/2,ROW*1.5)}"/>`;
+  }
+  const svg=(p)=>`<svg viewBox="0 0 20 ${H}" height="${H}" style="margin-top:24px" preserveAspectRatio="none">${p}</svg>`;
+  const col=(t,h)=>`<div class="br-c" style="height:${H+24}px"><div class="br-t">${t}</div>${h}</div>`;
+  return`<div class="br ${hasSF?'':'two'}">${col('Classificados',c1)}${svg(s1)}${col(hasSF?'Semifinais':'Final',c2)}${hasSF?svg(s2)+col('Final',c3):''}</div>`;
+}
+function vCat(id){
+  const c=catOf(id);if(c.kind==='clinic')return vClinic();if(c.kind==='pending')return vTbd();
+  const P=PLAN.main,fm=fmtMsg(id),act=S.people.filter(p=>p.status==='active'&&p.cat===id),span=catSpan(id),gs=P.groups[id]||[];
+  const players=act.map(p=>`<button class="mrow" data-a="ficha" data-id="${p.id}"><span class="n">${esc(p.name)}</span><span class="v">${esc(availText(p))}</span></button>`).join('')||'<p class="note">Nenhum jogador nesta categoria.</p>';
+  const gm=P.matches.filter(m=>m.cat===id&&m.kind==='grp');
+  const grpH=gs.length?gs.map((g,i)=>{const ms=gm.filter(m=>m.g===i||(m.g===-1&&i===0)).sort((a,b)=>{const x=P.out[a.id],y=P.out[b.id];return(x&&!x.virtual?DO[x.day]*2000+x.s:-1)-(y&&!y.virtual?DO[y.day]*2000+y.s:-1)});
+    return(gs.length>1?`<div class="grp-h">Grupo ${i+1}</div>`:'')+(ms.map(m=>matchRow(m,P)).join('')||'<p class="note">Sem confrontos.</p>')}).join(''):'<p class="note">Sem jogadores suficientes.</p>';
+  const anyDone=gm.some(m=>S.results[m.id]?.st==='done');
+  const clsH=gs.length?gs.map((g,i)=>{const ms=gm.filter(m=>m.g===i||(m.g===-1&&i===0)),rows=standings(g.filter(x=>person(x)?.status==='active'),gm);
+    return(gs.length>1?`<div class="grp-h">Grupo ${i+1}</div>`:'')+rows.map((r,k)=>`<button class="mrow" data-a="ficha" data-id="${r.id}"><span class="rk">${k+1}</span><span class="n">${esc(pname(r.id))}</span><span class="v">${r.j?`${r.v} ${pl_(r.v,'vitória','vitórias')} · ${r.pf-r.pa>0?'+':''}${r.pf-r.pa}`:'—'}</span></button>`).join('')}).join(''):'';
+  const br=bracketH(id);
+  const nts=P.notes.filter(n=>n.cat===id),nB=nts.filter(n=>/Final|Semifinal/.test(n.text)).map(n=>`<p class="note mt">${esc(n.text)}</p>`).join(''),nG=nts.filter(n=>!/Final|Semifinal/.test(n.text)).map(n=>`<p class="note mt">${esc(n.text)}</p>`).join('');
+  return`<div class="stack">
+<div><button class="back" data-a="home">${ic('chevL')}Geral</button><h1 class="title">${esc(c.name)}</h1><p class="sub mt">${act.length} ${pl_(act.length,'jogador','jogadores')}${span?` · ${hm(span.s)} às ${hm(span.e)}${span.day==='sun'?' (domingo)':''}`:''}</p></div>
+<div class="box"><p class="lbl" style="margin-bottom:4px">Formato</p><p><b>${esc(ftxt(fm.cur))}</b></p><p class="note">${esc(fm.text)}</p>${fm.btn?`<button class="btn" data-a="fmtAsk" data-cat="${id}" data-f="${fm.best}">Aplicar formato</button>`:''}${act.length>=2?`<button class="lnk" data-a="fmtPick" data-cat="${id}">${recFor(id).started?'Mudança excepcional':'Outros formatos'}</button>`:''}</div>
+<div>${players}<button class="lnk" data-a="add" data-cat="${id}">${ic('plus')}&nbsp;Adicionar jogador</button></div>
+<div>${act.length>=2?sec('g:'+id,'Grupos e confrontos',grpH+nG)+sec('c:'+id,'Classificação',anyDone?clsH:'<p class="note">A classificação aparece quando os primeiros jogos forem concluídos.</p>')+(br?sec('b:'+id,'Fase final',br+nB):''):''}</div>
+</div>`;
+}
+function vClinicBody(){
+  const cp=PLAN.main.clinic,ps=clinicPeople(),cl=S.clinic;
+  let state='';
+  if(cp.st==='cancelled')state='<p class="note">Clínica cancelada.</p>';
+  else if(cp.st==='none')state='<p class="note">Ainda sem alunos.</p>';
+  else if(cp.st==='done')state='<p><b>Realizada.</b></p>';
+  else if(cp.st==='suspended')state=`<div class="box w"><p><b>Sem quadra disponível.</b></p><p>O torneio tem prioridade nas quadras cobertas. Recomendamos remarcar ou devolver ${brl(S.fin.clinic)} por aluno.</p><button class="btn" data-a="clEdit">Remarcar</button><button class="btn dng" data-a="clRefund">Cancelar e devolver</button></div>`;
+  else{const p=cp.pos||cp.want;state=`<p><b>${DAYN[p.day].split(' ')[0]} · ${hm(p.s)} – ${hm(p.e)}</b></p><p class="note">${esc(cname(p.court))}${cp.st==='moved'?' · horário ajustado pelo clima':''}</p>`}
+  return`<div class="big">${ps.length}<span class="sub" style="font-size:22px;font-weight:500">/${cl.max}</span></div><p class="sub">${pl_(ps.length,'aluno','alunos')} · ${brl(S.fin.clinic)} por aluno · 1h</p><div class="mt">${state}</div>
+<div class="mt2">${ps.map(p=>`<button class="mrow" data-a="ficha" data-id="${p.id}"><span class="n">${esc(p.name)}${p.notes&&/crian/i.test(p.notes)?'':''}</span><span class="v">${esc(p.sub||'')}</span></button>`).join('')||''}${ps.length<cl.max?`<button class="lnk" data-a="add" data-cat="clinic">${ic('plus')}&nbsp;Adicionar aluno</button>`:'<p class="note mt">Turma completa.</p>'}</div>
+<div class="mt2"><button class="lnk" data-a="clEdit">Ajustar horário da clínica</button></div>`;
+}
+function vClinic(){return`<div class="stack"><div><button class="back" data-a="home">${ic('chevL')}Geral</button><h1 class="title">Clínica de tênis</h1><p class="sub mt">Atividade independente do torneio</p></div><div>${vClinicBody()}</div></div>`}
+function vTbd(){
+  const ps=S.people.filter(p=>p.status==='active'&&catOf(p.cat).kind==='pending');
+  return`<div class="stack"><div><button class="back" data-a="home">${ic('chevL')}Geral</button><h1 class="title">A classificar</h1><p class="sub mt">${ps.length} ${pl_(ps.length,'vaga ou registro provisório','vagas ou registros provisórios')}. Não entram na programação até receberem uma categoria.</p></div>
+<div>${ps.map(p=>`<button class="mrow" data-a="ficha" data-id="${p.id}"><span class="n">${esc(p.name)}</span><span class="v">${p.courtesy?'Cortesia':''}</span></button>`).join('')}<button class="lnk" data-a="add" data-cat="tbd">${ic('plus')}&nbsp;Adicionar vaga provisória</button></div></div>`;
+}
+
+/* ---------- Agenda ---------- */
+function mkBlocks(P,day,court){
+  const ms=P.matches.filter(m=>{const o=P.out[m.id];return o&&!o.virtual&&o.day===day&&o.court===court}).map(m=>({m,o:P.out[m.id]})).sort((a,b)=>a.o.s-b.o.s);
+  const keyOf=m=>m.kind==='grp'?m.cat+'|g':m.cat+'|'+m.kind,bl=[];
+  for(const x of ms){const k=keyOf(x.m),l=bl[bl.length-1];
+    if(l&&l.k===k&&x.o.s-l.e<=45){l.ms.push(x);l.e=Math.max(l.e,x.o.e);l.gs.add(x.m.g)}
+    else bl.push({k,cat:x.m.cat,kind:x.m.kind,gs:new Set([x.m.g]),s:x.o.s,e:x.o.e,ms:[x],court,day})}
+  return bl;
+}
+function blkTitle(b,P){
+  const n=catOf(b.cat).name,ng=(P.groups[b.cat]||[]).length;
+  if(b.kind==='grp'){const g=[...b.gs];return n+(ng>1&&g.length===1&&g[0]>=0?` · G${g[0]+1}`:'')}
+  const k=b.ms.length>1?'Semifinais':b.kind==='sf'?'Semifinal':'Final';return`${n} · ${k}`;
+}
+const shortT=t=>t.replace('Categoria ','Cat. ').replace('Intermediário','Interm.').replace('Semifinais','Semis').replace('Semifinal','Semi');
+function vAgenda(){
+  const day=U.day,wi=wxInfo(day),P=day==='sat'||PLAN.sunUsed?PLAN.main:PLAN.d2;
+  const courts=S.courts.filter(c=>S.slots.some(s=>s.court===c.id&&s.day===day));
+  const hasAny=P&&Object.values(P.out).some(o=>!o.virtual&&o.day===day)||(day==='sat'&&PLAN.main.clinic?.pos?.day===day);
+  let note='',body='';
+  if(day==='sun'){
+    const n2=S.people.filter(p=>p.status==='active'&&p.sun2).length;
+    if(PLAN.sunUsed)note='<p class="note">Jogos que ficaram pendentes por causa da chuva. Sem custo extra.</p>';
+    else note=`<p class="note">2ª edição opcional, ${brl(S.fin.second)} por participante. ${n2?`${n2} ${pl_(n2,'inscrito','inscritos')}. `:''}<button class="lnk" data-a="sun2" style="min-height:32px">${n2?'Escolher participantes':'Abrir inscrições'}</button></p>`;
+  }
+  if(!courts.length)body=`<div class="empty"><b>Sem quadras reservadas</b>Adicione reservas em Ajustes.</div>`;
+  else if(day==='sun'&&!hasAny)body=`<div class="empty"><b>Domingo livre</b>Se o torneio terminar no sábado, o domingo pode ter uma 2ª edição opcional.</div>`;
+  else body=calGrid(P,day,courts);
+  return`<div class="stack">
+<div class="ag-h"><div class="seg" role="group">${['sat','sun'].map(d=>`<button aria-pressed="${U.day===d}" data-a="day" data-v="${d}">${d==='sat'?'Sábado':'Domingo'}</button>`).join('')}</div><span class="sp"></span><button class="ib" data-a="find" aria-label="Buscar jogador">${ic('search')}</button></div>
+<button class="wxbar ${wi.st}" data-a="wx" data-day="${day}">${ic(wi.icon)}<span class="t">${esc(wi.text)}${wi.sub?`<small>${esc(wi.sub)}</small>`:''}</span><span class="v">Informar</span></button>
+${alertH()}
+${note?`<div>${note}</div>`:''}
+<div>${body}</div></div>`;
+}
+function calGrid(P,day,courts){
+  const all=S.slots.filter(s=>s.day===day),t0=Math.floor(Math.min(...all.map(s=>tm(s.from)))/60)*60,t1=Math.ceil(Math.max(...all.map(s=>tm(s.to)))/60)*60,PX=80,y=t=>(t-t0)/60*PX,H=y(t1),HB=H+14,X=W[day];
+  const ax=[];for(let t=t0;t<=t1;t+=60)ax.push(`<span style="top:${y(t)}px">${hm(t)}</span>`);
+  const cols=courts.map(c=>{
+    const full=mergeW(S.slots.filter(s=>s.court===c.id&&s.day===day).map(s=>[tm(s.from),tm(s.to)])),h=[];
+    for(let t=t0;t<t1;t+=60)h.push(`<div class="hl" style="top:${y(t)}px"></div>`);
+    let cur=t0;for(const[a,b]of full){if(a>cur)h.push(`<div class="off" style="top:${y(cur)}px;height:${y(a)-y(cur)}px"></div>`);cur=Math.max(cur,b)}if(cur<t1)h.push(`<div class="off" style="top:${y(cur)}px;height:${y(t1)-y(cur)}px"></div>`);h.push(`<div class="off" style="top:${H}px;height:14px"></div>`);
+    if(!isCov(c.id))for(const[a,b]of X.blocks)for(const[fa,fb]of full){const s=Math.max(a,fa),e=Math.min(b,fb);if(e>s)h.push(`<div class="rz" style="top:${y(s)}px;height:${y(e)-y(s)}px">${y(e)-y(s)>34?'Chuva':''}</div>`)}
+    for(const g of P.ghost||[])if(g.day===day&&g.court===c.id)h.push(`<div class="blk gh l2" style="top:${y(g.s)+1}px;height:${Math.max(36,y(g.e)-y(g.s)-2)}px"><b>Interrompido</b><small>${hm(g.s)}</small></div>`);
+    for(const b of mkBlocks(P,day,c.id)){
+      const ht=Math.max(38,y(b.e)-y(b.s)-2),done=b.ms.every(x=>x.m.fixed);
+      h.push(`<button class="blk ${b.kind==='f'?'f':''} ${ht>=64?'l2':''} ${done?'dn':''}" style="top:${y(b.s)+1}px;height:${ht}px" data-a="blk" data-k="${P===PLAN.main?'m':'d'}|${day}|${c.id}|${b.s}|${b.cat}|${b.kind}"><b>${esc(ht<60?shortT(blkTitle(b,P)):blkTitle(b,P))}</b><small>${hm(b.s)}–${hm(b.e)}</small></button>`);
+    }
+    const cp=P===PLAN.main?PLAN.main.clinic:null;
+    if(cp?.pos&&cp.pos.day===day&&cp.pos.court===c.id&&['ok','moved','done'].includes(cp.st))h.push(`<button class="blk c ${cp.st==='done'?'dn':''} ${(cp.pos.e-cp.pos.s)/60*PX>=64?'l2':''}" style="top:${y(cp.pos.s)+1}px;height:${y(cp.pos.e)-y(cp.pos.s)-2}px" data-a="clinic"><b>Clínica de tênis</b><small>${hm(cp.pos.s)}–${hm(cp.pos.e)}</small></button>`);
+    return`<div class="col" style="height:${HB}px">${h.join('')}</div>`;
+  }).join('');
+  return`<div class="cal"><div class="cal-h"><div class="ax"></div>${courts.map(c=>`<div class="cn">${esc(c.name)}</div>`).join('')}</div><div class="cal-b"><div class="ax" style="height:${HB}px">${ax.join('')}</div>${cols}</div></div>`;
+}
+
+/* ===== Interface: fichas, cadastro, placar, clima, ajustes, ações ===== */
+let DL=null;
+const top=()=>U.sheets[U.sheets.length-1];
+const nowHM=()=>{const d=new Date();let m=d.getHours()*60+Math.round(d.getMinutes()/5)*5;return hm(Math.min(m,1439))};
+const nextId=()=>'p'+String(1+Math.max(0,...S.people.map(p=>+p.id.slice(1)||0))).padStart(2,'0');
+const H=(p,m)=>{(p.hist??=[]).push({t:stamp(),m})};
+const join=a=>a.length>2?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a.join(' e ');
+const seg=(items,cur,act,extra='')=>`<div class="seg" role="group">${items.map(([v,l])=>`<button aria-pressed="${cur===v}" data-a="${act}" data-v="${v}" ${extra}>${l}</button>`).join('')}</div>`;
+const sw=(on,act,extra,label)=>`<button class="sw" aria-pressed="${!!on}" data-a="${act}" ${extra}><span>${label}</span><i></i></button>`;
+const kv=(a,b)=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`;
+
+function commit(fn,msg,kind){
+  UNDO.push({j:JSON.stringify(S),k:kind||''});if(UNDO.length>40)UNDO.shift();
+  fn();recalc();save();render();if(msg)toastShow(msg,true);
+}
+function undo(){const u=UNDO.pop();if(!u)return;S=JSON.parse(u.j);recalc();save();U.sheets=[];render();toastShow('Alteração desfeita.')}
+
+/* ---------- agenda individual ---------- */
+function agendaFor(pid){
+  const p=person(pid);if(!p||p.status!=='active')return null;
+  const k=catOf(p.cat).kind;if(k==='clinic')return{clinic:PLAN.main.clinic};if(k!=='t')return null;
+  const rows=[],poss=[];let cx=0;
+  for(const P of[PLAN.main,PLAN.d2]){if(!P)continue;
+    for(const m of P.matches){const o=P.out[m.id];if(!o||o.virtual)continue;
+      if(m.a===pid||m.b===pid)rows.push({m,o,P,opp:m.a===pid?m.b:m.a});
+      else if(m.kind!=='grp'&&!m.fixed&&(!m.a||!m.b)&&m.pot.includes(pid)){const w=pwin(p,o.day,P.mode);if(w&&o.s>=w[0]&&o.e<=w[1])poss.push({m,o,P});else cx++}}}
+  const key=x=>DO[x.o.day]*2000+x.o.s;rows.sort((a,b)=>key(a)-key(b));poss.sort((a,b)=>key(a)-key(b));
+  const cand=[...rows.filter(r=>!r.m.fixed),...poss].sort((a,b)=>key(a)-key(b));
+  const first=cand[0],last=cand[cand.length-1];
+  return{rows,poss,cx,arrive:first?{day:first.o.day,t:Math.max(0,first.o.s-60)}:null,release:last?{day:last.o.day,t:last.o.e+60}:null};
+}
+function waText(p,A){
+  const L=[`*${p.name}* · ${catOf(p.cat).name}`,''];
+  if(A.clinic){const c=A.clinic.pos||A.clinic.want;L.push(`Clínica de tênis: ${DAYN[c.day]}, ${hm(c.s)} às ${hm(c.e)}`,`Local: ${S.venues[venueOf(c.court)].full}${S.venues[venueOf(c.court)].addr?', '+S.venues[venueOf(c.court)].addr:''}`);return L.join('\n')}
+  const multi=new Set([...A.rows,...A.poss].map(x=>x.o.day)).size>1,dl=o=>multi?DAYS[o.day]+' ':'';
+  if(A.arrive)L.push(`Chegada: ${A.arrive.day==='sun'||multi?DAYS[A.arrive.day]+' ':''}${hm(A.arrive.t)}`);
+  const live=A.rows.filter(r=>!r.m.fixed);
+  if(live.length){L.push('','Jogos:');live.forEach(r=>L.push(`• ${dl(r.o)}${hm(r.o.s)} · ${cname(r.o.court)}${r.opp?' · contra '+sname(r.opp):''}`))}
+  if(A.poss.length){L.push('','Se avançar:');A.poss.forEach(r=>L.push(`• ${dl(r.o)}${hm(r.o.s)} · ${cname(r.o.court)} · ${STG[r.m.kind]}`))}
+  if(A.release)L.push('',`Liberação prevista: ${A.release.day==='sun'||multi?DAYS[A.release.day]+' ':''}${hm(A.release.t)}`);
+  const vs=[...new Set([...live,...A.poss].map(r=>venueOf(r.o.court)))].map(v=>`${S.venues[v].full}${S.venues[v].addr?', '+S.venues[v].addr:''}`);
+  if(vs.length)L.push('',...vs.map(v=>'Local: '+v));
+  return L.join('\n');
+}
+
+/* ---------- sheets ---------- */
+const SH={};
+SH.ficha=s=>{
+  const p=person(s.id);if(!p)return null;const A=agendaFor(p.id),cat=catOf(p.cat);
+  let ag='';
+  if(p.status==='cancelled')ag=`<div class="box w"><p>Inscrição cancelada. Os resultados já registrados continuam salvos.</p></div>`;
+  else if(A?.clinic){const c=A.clinic,q=c.pos||c.want;ag=c.st==='suspended'?`<div class="box w"><p><b>A clínica está sem quadra disponível.</b></p><p>Recomendamos remarcar ou devolver.</p></div>`:c.st==='cancelled'?'<p class="note">Clínica cancelada.</p>':`<div class="kv"><span>Clínica</span><span>${DAYN[q.day].split(' ')[0]}, ${hm(q.s)} – ${hm(q.e)}</span></div>${kv('Local',esc(cname(q.court)))}`}
+  else if(A){
+    const multi=new Set([...A.rows,...A.poss].map(x=>x.o.day)).size>1,dl=o=>multi||o.day==='sun'?DAYS[o.day]+' ':'';
+    const rows=A.rows.map(r=>{const done=r.m.fixed,vs=whenTxt(r.m),t=done?(scoreTxt(r.m)||'Jogado'):'';
+      return`<li class="${done?'dn':''}"><span class="tm">${hm(r.o.s)}</span><button class="tx" style="text-align:left" data-a="match" data-id="${esc(r.m.id)}"><b>${r.opp?'× '+esc(sname(r.opp)):esc(STG[r.m.kind])}</b><small>${dl(r.o)}${esc(cname(r.o.court))} · ${STG[r.m.kind]}${t?' · '+t:''}</small></button></li>`}).join('');
+    const poss=A.poss.map(r=>`<li><span class="tm">${hm(r.o.s)}</span><button class="tx" style="text-align:left" data-a="match" data-id="${esc(r.m.id)}"><b>${esc(STG[r.m.kind])} possível</b><small>${dl(r.o)}${esc(cname(r.o.court))} · se se classificar</small></button></li>`).join('');
+    ag=(A.arrive?`<div class="kv"><span>Chegada</span><span><b>${A.arrive.day==='sun'||multi?DAYS[A.arrive.day]+' ':''}${hm(A.arrive.t)}</b></span></div>`:'')+
+      (rows?`<p class="lbl mt">Jogos</p><ul class="tl">${rows}</ul>`:'<p class="note mt">Ainda sem jogos programados.</p>')+
+      (poss?`<p class="lbl mt">Finais possíveis</p><ul class="tl">${poss}</ul>`:'')+(A.cx&&!poss?`<p class="note mt">Se avançar para a fase final, os horários previstos ficam fora da disponibilidade informada. A programação será ajustada.</p>`:'')+
+      (A.release?`<div class="kv"><span>Liberação prevista</span><span><b>${A.release.day==='sun'||multi?DAYS[A.release.day]+' ':''}${hm(A.release.t)}</b></span></div>`:'');
+    const need=PLAN.main.needs.find(n=>n.pid===p.id);if(need)ag=`<div class="box w"><p><b>Precisa de nova programação.</b></p><p>${esc(need.why)}</p></div>`+ag;
+  }
+  const pay=p.courtesy?`Cortesia${p.cBy?' · '+esc(p.cBy):''}`:p.pay==='paid'?'Pago':p.pay==='refunded'?'Devolvido':`Pendente · ${brl(fee(p))}`;
+  const sit=kv('Inscrição',p.status==='active'?'Ativa':'Cancelada')+kv('Presença',cat.kind==='pending'?'Vaga provisória':p.confirmed?'Confirmada':'A confirmar')+kv('Pagamento',pay);
+  const txt=A&&p.status==='active'?waText(p,A):'';
+  const msg=txt?`<div class="sec ${U.open.wa?'open':''} mt"><button class="row plain" data-a="tg" data-k="wa" style="padding-left:0;padding-right:0"><span class="n"><b>Ver mensagem</b></span>${ic('chev','chev')}</button>${U.open.wa?`<textarea class="in" readonly rows="8" id="wa_txt">${esc(txt)}</textarea>`:''}</div>`:'';
+  return{title:esc(p.name),body:`<h2 class="h2">${esc(p.name)}</h2><p class="sub" style="margin-bottom:20px">${esc(cat.name)}${p.sub?' · '+esc(p.sub):''}</p>${ag}<div class="mt2">${sit}</div>${msg}`,
+    foot:(txt?`<button class="btn p" data-a="wacopy" data-id="${p.id}">${ic('copy')}Copiar para WhatsApp</button>`:'')+`<button class="btn" data-a="edit" data-id="${p.id}">Editar cadastro</button>`};
+};
+
+function draftOf(p,cat){
+  if(!p)return{id:null,name:'',cat:cat||'',av:'all',from:'08:00',to:'18:00',venue:'any',pref:'any',rain:'yes',sun:'pending',sun2:false,paid:false,confirmed:false,courtesy:false,cBy:'Organizador',cCond:'',onsite:false,referral:false,open:{}};
+  const av=!p.sat.on?'off':(p.sat.from==='08:00'&&p.sat.to==='18:00')?'all':(p.sat.from==='08:00'&&p.sat.to==='12:00')?'am':(p.sat.from==='12:00'&&p.sat.to==='18:00')?'pm':'custom';
+  return{id:p.id,name:p.name,cat:p.cat,av,from:p.sat.from,to:p.sat.to,venue:p.venue,pref:p.pref,rain:p.rain,sun:p.sun,sun2:p.sun2,paid:p.pay==='paid',confirmed:!!p.confirmed,courtesy:p.courtesy,cBy:p.cBy||'Organizador',cCond:p.cCond||'',onsite:p.mode==='onsite',referral:p.referral,open:{}};
+}
+const avTxt=d=>d.av==='all'?'Dia todo':d.av==='am'?'Só de manhã':d.av==='pm'?'Só à tarde':d.av==='off'?'Não joga no sábado':`${d.from}–${d.to}`;
+const venTxt=d=>d.venue==='any'?'':` · só ${S.venues[d.venue].name}`;
+SH.edit=s=>{
+  const d=s.d,p=d.id?person(d.id):null;if(d.id&&!p)return null;
+  const dis=(k,t,v,b)=>`<div class="disc ${d.open[k]?'open':''}"><button class="row plain" data-a="dop" data-k="${k}"><span class="n"><b style="font-weight:500">${t}</b></span><span class="v">${esc(v)}</span>${ic('chev','chev')}</button>${d.open[k]?`<div class="in-b">${b}</div>`:''}</div>`;
+  const vs=Object.entries(S.venues).map(([k,v])=>[k,v.name]);
+  const tk=catOf(d.cat).kind;
+  const fe=d.id?fee({...p,courtesy:d.courtesy,mode:d.onsite?'onsite':'early',referral:d.referral,cat:d.cat,sun2:d.sun2}):0;
+  const body=`<label class="f fld"><span>Nome</span><input class="in" data-f="d" data-k="name" value="${esc(d.name)}" autocomplete="off" ${d.id?'':'autofocus'}></label>
+<div class="fld"><span class="lbl">Categoria</span><div class="chips">${S.cats.map(c=>`<button class="chip" aria-pressed="${d.cat===c.id}" data-a="dset" data-k="cat" data-v="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div></div>
+<p class="note mt">${d.av==='all'?'Disponível o dia todo no sábado.':'Disponibilidade: '+avTxt(d)+'.'}</p>
+<div class="mt2">
+${dis('av','Horário e local',avTxt(d)+venTxt(d),`<div class="fld">${seg([['all','Dia todo'],['am','Manhã'],['pm','Tarde'],['custom','Outro']],d.av==='off'?'':d.av,'dset','data-k="av"')}</div>${d.av==='custom'?`<div class="two fld"><label class="f"><span>De</span><input class="in" type="time" data-f="d" data-k="from" value="${d.from}"></label><label class="f"><span>Até</span><input class="in" type="time" data-f="d" data-k="to" value="${d.to}"></label></div>`:''}<div class="fld">${sw(d.av==='off','dset','data-k="av" data-v="'+(d.av==='off'?'all':'off')+'"','Não joga no sábado')}</div><div class="fld"><span class="lbl">Só joga em</span>${seg([['any','Qualquer'],...vs],d.venue,'dset','data-k="venue"')}</div><div class="fld"><span class="lbl">Prefere jogar em</span>${seg([['any','Tanto faz'],...vs],d.pref,'dset','data-k="pref"')}</div>`)}
+${dis('rain','Chuva',d.rain==='yes'?'Joga na chuva':d.rain==='no'?'Não joga':'Confirmar na hora',seg([['yes','Joga'],['no','Não joga'],['confirm','Confirmar']],d.rain,'dset','data-k="rain"'))}
+${dis('sun','Domingo',d.sun==='yes'?'Disponível':d.sun==='no'?'Indisponível':'Não confirmado',`<div class="fld">${seg([['yes','Sim'],['no','Não'],['pending','Não sei']],d.sun,'dset','data-k="sun"')}</div>${tk==='t'?`<div class="fld">${sw(d.sun2,'dtog','data-k="sun2"','2ª edição de domingo ('+brl(S.fin.second)+')')}</div>`:''}`)}
+${dis('pay','Pagamento e cortesia',d.courtesy?'Cortesia':d.paid?'Pago':'Pendente',`${sw(d.paid,'dtog','data-k="paid"','Pagamento recebido')}${sw(d.confirmed,'dtog','data-k="confirmed"','Presença confirmada')}${tk==='t'?sw(d.onsite,'dtog','data-k="onsite"','Pagamento no local ('+brl(S.fin.onsite)+')')+sw(d.referral,'dtog','data-k="referral"','Veio por indicação (−'+brl(S.fin.referral)+')'):''}${sw(d.courtesy,'dtog','data-k="courtesy"','Cortesia')}${d.courtesy?`<div class="fld"><span class="lbl">Concedida por</span>${seg([['Organizador','Organizador'],['Professor','Professor parceiro']],d.cBy,'dset','data-k="cBy"')}<p class="note mt">Cortesia do organizador não reduz o repasse do professor parceiro.</p></div><label class="f fld"><span>Condição</span><input class="in" data-f="d" data-k="cCond" value="${esc(d.cCond)}"></label>`:''}${d.id?`<p class="note mt">Valor: ${d.courtesy?'cortesia':brl(fe)}</p>`:''}`)}
+</div>${s.err?`<p class="err">${esc(s.err)}</p>`:''}`;
+  const canc=p&&p.status==='active'?`<button class="btn dng" data-a="pcancel" data-id="${p.id}">Cancelar inscrição</button>`:p&&p.status==='cancelled'?`<button class="btn" data-a="preact" data-id="${p.id}">Reativar inscrição</button>`:'';
+  return{title:d.id?'Editar cadastro':'Novo participante',body,foot:`<button class="btn p" data-a="psave">${d.id?'Salvar':'Adicionar'}</button>${canc}`};
+};
+function psave(){
+  const s=top(),d=s.d,name=d.name.trim();
+  if(!name){s.err='Informe o nome.';return renderSheet()}
+  if(!d.cat){s.err='Escolha a categoria.';return renderSheet()}
+  if(d.av==='custom'&&tm(d.to)<=tm(d.from)){s.err='O horário final precisa ser depois do inicial.';return renderSheet()}
+  const sat=d.av==='off'?{on:false,from:'08:00',to:'18:00'}:d.av==='all'?{on:true,from:'08:00',to:'18:00'}:d.av==='am'?{on:true,from:'08:00',to:'12:00'}:d.av==='pm'?{on:true,from:'12:00',to:'18:00'}:{on:true,from:d.from,to:d.to};
+  const apply=p=>{Object.assign(p,{name,cat:d.cat,sat,avSet:d.av!=='all',venue:d.venue,pref:d.pref,rain:d.rain,sun:d.sun,sun2:d.sun2&&d.sun!=='no',pay:d.paid?'paid':(p.pay==='refunded'?'refunded':'pending'),confirmed:d.confirmed,courtesy:d.courtesy,cBy:d.courtesy?d.cBy:'',cCond:d.courtesy?d.cCond:'',mode:d.onsite?'onsite':'early',referral:d.referral});if(d.sun2&&d.sun==='pending')p.sun='yes';if(d.sun2&&p.sun==='yes')p.sun2=true};
+  U.sheets=[];
+  if(d.id){const p=person(d.id),old=p.cat;commit(()=>{apply(p);H(p,old!==p.cat?`Categoria: ${catOf(old).name} → ${catOf(p.cat).name}`:'Cadastro atualizado')},`${name}: cadastro salvo.`)}
+  else commit(()=>{const p={id:nextId(),name,phone:'',notes:'',sub:'',status:'active',hist:[{t:stamp(),m:'Cadastro criado'}]};apply(p);S.people.push(p)},`${name} adicionado(a).`);
+}
+
+/* ---------- jogo e placar ---------- */
+function scDraft(m,F){const r=S.results[m.id],rows=(r?.tb||[]).map(x=>[sc(x[0]),sc(x[1])]);if(F==='tb'){const n=Math.max(S.cfg.tbPerMatch,rows.length);while(rows.length<n)rows.push(['','']);return rows}while(rows.length<2)rows.push(['','']);return rows}
+SH.match=s=>{
+  const f=matchById(s.id);if(!f)return null;const{m,P,o}=f,r=S.results[m.id],F=r?.fmt||fmtOf(m.cat),w=winnerOf(m);
+  if(!s.sc)s.sc=scDraft(m,F);
+  const ready=m.a&&m.b,na=m.a?esc(pname(m.a)):esc(m.la||'A definir'),nb=m.b?esc(pname(m.b)):esc(m.lb||'A definir');
+  const pl=(id,t)=>id?`<button class="pl ${w===id?'w':''}" data-a="ficha" data-id="${id}">${t}</button>`:`<div class="pl" style="color:var(--mute);font-weight:500">${t}</div>`;
+  let st='';
+  if(r?.st==='done')st='<p class="note">Concluído.</p>';
+  else if(r?.st==='played')st='<div class="box w"><p>Jogo realizado. Registre o placar para fechar a classificação.</p></div>';
+  else if(r?.st==='int')st=`<div class="box w"><p><b>Interrompido${r.tb?.length?' em '+r.tb.map(x=>x.join('–')).join(', '):''}.</b></p><p>${o&&!o.virtual?'Retoma '+(o.day==='sun'?'no domingo ':'')+'às '+hm(o.s)+' · '+esc(cname(o.court)):'Ainda sem novo horário.'}</p></div>`;
+  const when=o&&!o.virtual?`${DAYS[o.day]} · ${hm(o.s)} – ${hm(o.e)} · ${esc(cname(o.court))}`:(m.fixed?'':'Sem horário');
+  const labels=F==='tb'?s.sc.map((_,i)=>`Tie-break ${i+1}`):['Games',F==='s6'?'Tie-break ou desempate':'Desempate (se necessário)'];
+  const form=ready?`<p class="lbl mt2">Placar · ${esc(ftxt(F))}</p>${s.sc.map((x,i)=>`<div class="sc-row"><span class="nm">${labels[i]||''}</span><input class="in num" inputmode="numeric" data-f="sc" data-i="${i}" data-j="0" value="${esc(x[0])}" aria-label="${na}"><span class="dash">–</span><input class="in num" inputmode="numeric" data-f="sc" data-i="${i}" data-j="1" value="${esc(x[1])}" aria-label="${nb}"></div>`).join('')}${F==='tb'?`<button class="lnk" data-a="scadd">${ic('plus')}&nbsp;Outro tie-break</button>`:''}${s.err?`<p class="err">${esc(s.err)}</p>`:''}`:'<p class="note mt2">O placar fica disponível quando os dois jogadores estiverem definidos.</p>';
+  const foot=ready?`<button class="btn p" data-a="scsave">Salvar placar</button>`+(r?.st==='done'||r?.st==='played'?`<button class="btn dng" data-a="scclear">Remover resultado</button>`:'')+(!m.fixed&&o&&!o.virtual?`<button class="btn txt" data-a="mvopen" data-id="${esc(m.id)}">Mudar horário</button>`:''):'';
+  return{title:esc(STG[m.kind]+' · '+catOf(m.cat).name),body:`<div class="pair">${pl(m.a,na)}<span class="x">×</span>${pl(m.b,nb)}</div><p class="sub mt" style="text-align:center">${when}</p><div class="mt">${st}</div>${form}`,foot};
+};
+function scsave(){
+  const s=top(),f=matchById(s.id),m=f.m,F=S.results[m.id]?.fmt||fmtOf(m.cat);
+  let rows=s.sc.filter(x=>x[0]!==''||x[1]!=='').map(x=>[+x[0]||0,+x[1]||0]);
+  if(!rows.length){s.err='Informe o placar.';return renderSheet()}
+  const t=scoreOf({fmt:F,tb:rows});if(t.wa===t.wb&&t.pa===t.pb){s.err='Empate: informe o desempate para definir o vencedor.';return renderSheet()}
+  U.sheets.pop();
+  commit(()=>{S.results[m.id]={st:'done',tb:rows,fmt:F,at:stamp(),a:m.a,b:m.b}},'Placar salvo.');
+}
+SH.mv=s=>{
+  const f=matchById(s.id);if(!f)return null;const{m,o}=f;if(!s.court){s.court=o.court;s.day=o.day;s.time=hm(o.s)}
+  const cs=S.courts.filter(c=>S.slots.some(x=>x.court===c.id&&x.day===s.day));
+  const errs=s.chk||[];
+  return{title:'Mudar horário',body:`<p class="sub">${esc(sname(m.a)||m.la)} × ${esc(sname(m.b)||m.lb)}</p><div class="fld mt">${seg([['sat','Sábado'],['sun','Domingo']],s.day,'mvset','data-k="day"')}</div><div class="fld"><span class="lbl">Quadra</span><div class="chips">${cs.map(c=>`<button class="chip" aria-pressed="${s.court===c.id}" data-a="mvset" data-k="court" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div></div><label class="f fld"><span>Início</span><input class="in" type="time" step="900" data-f="mvt" value="${s.time}"></label>${errs.length?`<div class="box w mt2">${errs.map(e=>`<p>${esc(e)}</p>`).join('')}</div>`:''}<p class="note mt">O jogo fica fixado nesse horário nas próximas reorganizações.</p>`,foot:`<button class="btn p" data-a="mvsave">Mover</button>`};
+};
+function mvsave(){
+  const s=top(),f=matchById(s.id),m=f.m,P=f.P,st=tm(s.time),er=checkMove(P,m,s.day,s.court,st);
+  if(!cs_ok(s.day,s.court)){er.push('Essa quadra não está reservada nesse dia.')}
+  if(er.length){s.chk=er;return renderSheet()}
+  const pre=P.mode==='d2'?'pos2':'pos';U.sheets=[];
+  commit(()=>{S[pre][m.id]={day:s.day,court:s.court,s:st,e:st+m.dur,lock:true}},'Horário alterado.');
+}
+const cs_ok=(d,c)=>S.slots.some(x=>x.court===c&&x.day===d);
+
+/* ---------- blocos ---------- */
+SH.blk=s=>{
+  const[pm,day,court,st,cat,kind]=s.k.split('|'),P=pm==='m'?PLAN.main:PLAN.d2;if(!P)return null;
+  const b=mkBlocks(P,day,court).find(x=>x.s===+st&&x.cat===cat&&x.kind===kind);if(!b)return null;
+  const gs=P.groups[cat]||[];const gl=[...b.gs],title=catOf(cat).name+(b.kind==='grp'&&gs.length>1&&gl.length===1&&gl[0]>=0?` · Grupo ${gl[0]+1}`:b.kind==='grp'?'':b.ms.length>1?' · Semifinais':b.kind==='sf'?' · Semifinal':' · Final');
+  const rows=b.ms.map(({m,o})=>{const r=S.results[m.id],a=m.a?sname(m.a):(m.la||'A definir'),c=m.b?sname(m.b):(m.lb||'A definir');
+    return`<li class="${m.fixed?'dn':''}"><span class="tm">${hm(o.s)}</span><button class="tx" style="text-align:left" data-a="match" data-id="${esc(m.id)}"><b>${esc(a)} × ${esc(c)}</b><small>${(gs.length>1&&m.kind==='grp'&&m.g>=0?'Grupo '+(m.g+1)+' · ':'')+(r?.st==='done'?'Concluído · '+scoreTxt(m):r?.st==='played'?'Registrar placar':r?.st==='int'?'Interrompido':hm(o.s)+' – '+hm(o.e))}</small></button></li>`}).join('');
+  return{title:esc(title),body:`<h2 class="h2">${esc(title)}</h2><p class="sub" style="margin-bottom:16px">${DAYS[day]} · ${hm(b.s)} – ${hm(b.e)} · ${esc(cname(court))}</p><ul class="tl">${rows}</ul>`};
+};
+
+/* ---------- clima ---------- */
+SH.wx=s=>{
+  const d=s.day,wi=wxInfo(d),X=W[d],ev=S.weather.events.slice().sort((a,b)=>DO[a.day]-DO[b.day]||tm(a.at)-tm(b.at));
+  const last=UNDO.length&&UNDO[UNDO.length-1].k==='wx';
+  if(s.step===0){
+    const acts=wxActs(X.state),lastAt=X.since?.at,bad=lastAt&&tm(s.at)<tm(lastAt);
+    return{title:'Clima',body:`<div class="wxr ${wi.st}">${ic(wi.icon)}<div><b>${esc(wi.text)}</b>${wi.sub?`<small>${esc(wi.sub)}</small>`:''}</div></div>
+${S.slots.some(x=>x.day==='sun')?`<div class="fld mt2">${seg([['sat','Sábado'],['sun','Domingo']],d,'wxday')}</div>`:''}
+<label class="f fld mt2"><span>Horário exato</span><input class="in" type="time" data-f="wxat" value="${esc(s.at)}"></label>${bad?`<p class="err">Informe um horário depois de ${lastAt}.</p>`:''}
+<div class="gap mt2">${acts.map((a,i)=>`<button class="btn ${i===0?'p':''}" data-a="wxgo" data-t="${a}" ${bad?'disabled':''}>${WXN[a]}</button>`).join('')}</div>
+${ev.length?`<p class="lbl mt2">Registrado</p>${ev.map(e=>kv(`${DAYS[e.day]} ${e.at}`,WXN[e.type])).join('')}`:''}${last?`<button class="lnk mt" data-a="undo">Desfazer último aviso</button>`:''}`};
+  }
+  if(s.step===1){
+    const ok=s.items.every(it=>s.ack[it.id]);
+    return{title:'Jogos em andamento',body:`<h2 class="h2">O que aconteceu com estes jogos?</h2><p class="sub" style="margin:6px 0 16px">Confirme antes de reorganizar. Nenhum jogo é dado como concluído sozinho.</p>${s.items.map(it=>{
+      const nm=it.clinic?'Clínica de tênis':`${esc(sname(it.m.a))} × ${esc(sname(it.m.b))}`,a=s.ack[it.id];
+      const fm=it.clinic?'tb':(S.results[it.id]?.fmt||fmtOf(it.m.cat));
+      return`<div class="ack"><b>${nm}</b><small>${hm(it.o.s)} · ${esc(cname(it.o.court))}</small>${seg([['done','Concluído'],['int','Interrompido'],['no','Não começou']],a,'ackset','data-id="'+esc(it.id)+'"')}${a==='int'&&!it.clinic?`<div class="sc-row mt"><span class="nm">Placar atual</span><input class="in num" inputmode="numeric" data-f="part" data-id="${esc(it.id)}" data-j="0" value="${esc(sc(s.part[it.id]?.[0]))}"><span class="dash">–</span><input class="in num" inputmode="numeric" data-f="part" data-id="${esc(it.id)}" data-j="1" value="${esc(sc(s.part[it.id]?.[1]))}"></div>`:''}</div>`}).join('')}`,
+      foot:`<button class="btn p" data-a="wxnext" ${ok?'':'disabled'}>Continuar</button>`};
+  }
+  const r=s.res,L=[];
+  L.push(s.type==='stop'?'A chuva parou. A quadra externa continua fechada até você liberá-la.':'Agenda reorganizada.');
+  if(r.changed.length)L.push(r.changed.length===1?'1 jogador teve seu horário alterado.':`${r.changed.length} jogadores tiveram seus horários alterados.`);
+  if(r.needs.length)L.push(r.needs.length===1?'1 jogador precisa ser remanejado.':`${r.needs.length} jogadores precisam ser remanejados.`);
+  if(r.phases)L.push(r.phases===1?'1 fase final ficou sem horário.':`${r.phases} fases finais ficaram sem horário.`);
+  if(r.clinic?.st==='suspended')L.push('A clínica ficou sem quadra. Recomendamos remarcar ou devolver.');
+  else if(r.clinic?.st==='moved')L.push(`A clínica foi remarcada para ${hm(r.clinic.pos.s)}.`);
+  if(r.conf.length)L.push(r.conf.length===1?'1 jogador precisa confirmar se joga na chuva.':`${r.conf.length} jogadores precisam confirmar se jogam na chuva.`);
+  if(!r.changed.length&&!r.needs.length&&s.type!=='stop')L.push('Nenhum horário foi alterado.');
+  const chl=r.ch.map(c=>{const m=c.m,nm=m.a&&m.b?`${sname(m.a)} × ${sname(m.b)}`:(m.a||m.b?sname(m.a||m.b)+' × '+(m.a?m.lb:m.la):STG[m.kind]+' '+catOf(m.cat).name);
+    const f=c.from?`${dtxt(c.from)} ${cname(c.from.court)}`:'novo',t=c.to?`${dtxt(c.to)} ${cname(c.to.court)}`:'sem horário';
+    return`<li>${esc(nm)}<small>${esc(f)} → ${esc(t)}</small></li>`}).join('');
+  return{title:'Resumo',body:`<div class="res">${L.map((l,i)=>`<p class="${i?'m':''}">${esc(l)}</p>`).join('')}</div>${s.showCh?`<ul class="chl">${chl||'<li>Sem alterações.</li>'}</ul>`:''}`,
+    foot:`<button class="btn p" data-a="wxapply">Aplicar programação</button>${r.ch.length?`<button class="btn" data-a="wxch">${s.showCh?'Ocultar alterações':'Ver alterações'}</button>`:''}<button class="btn txt" data-a="wxback">Voltar</button>`};
+};
+function wxProposal(s){s.res=proposal({day:s.day,type:s.type,at:s.at},s.items||[],s.ack||{},s.part||{});s.step=2;s.showCh=false;renderSheet()}
+
+/* ---------- pendências, formato, clínica, busca ---------- */
+SH.clinic=s=>({title:'Clínica de tênis',body:vClinicBody()});
+SH.needs=s=>{
+  const pr=problem(),pl=PLAN.main,sol=solution(),by={};
+  pl.needs.forEach(n=>(by[n.why]??=[]).push(n.pid));
+  const grp=Object.entries(by).map(([why,ids])=>`<p class="lbl mt">${esc(why)}</p><div class="chips">${ids.map(id=>`<button class="chip" data-a="ficha" data-id="${id}">${esc(sname(id))}</button>`).join('')}</div>`).join('');
+  const cats=[...new Set(pl.phases.map(x=>x.cat))],ph=cats.length?`<p class="lbl mt">Fase final sem horário</p><div class="chips">${cats.map(c=>`<span class="chip" style="border-style:dashed">${esc(catOf(c).name)}</span>`).join('')}</div>`:'';
+  const cl=pl.clinic?.st==='suspended'?`<p class="lbl mt">Clínica de tênis</p><p class="note">Sem quadra disponível.</p>`:'';
+  return{title:'Programação',body:`<h2 class="h2">${esc(pr?pr.text:'Programação em ordem.')}</h2><div class="mt">${grp}${ph}${cl}</div><div class="box mt2"><p><b>Solução recomendada</b></p><p>${esc(sol.text)}</p>${sol.btn?`<button class="btn" data-a="fmtAsk" data-cat="${sol.act.cat}" data-f="${sol.act.f}">${esc(sol.btn)}</button>`:''}</div>`};
+};
+const fmtLine=f=>{const n=fneed(f),t=n*fdur(f);return`${n} ${pl_(n,'partida','partidas')} de ${fdur(f)} min por jogador · ${hh(t)} de jogo`};
+SH.fmt=s=>{
+  const c=catOf(s.cat),r=recFor(s.cat),base=S.cfg.tbPerPlayer*S.cfg.tbMin,after=fneed(s.f)*fdur(s.f),ok=after>=base,lock=r.started&&!s.ex;
+  const opts=ORDER.map(f=>`<button class="row" data-a="fmtSel" data-f="${f}" style="border:1px solid ${s.f===f?'var(--g)':'var(--line)'};border-radius:14px;margin-bottom:10px;${s.f===f?'box-shadow:0 0 0 1px var(--g)':''}"><span class="n"><b>${esc(ftxt(f))}</b><small>${fmtLine(f)}</small></span>${s.f===f?ic('check'):''}</button>`).join('');
+  return{title:esc(c.name),body:`<h2 class="h2">Formato</h2><p class="sub" style="margin:6px 0 18px">Atual: ${esc(ftxt(r.cur))}</p>${opts}
+${lock?`<div class="box w"><p>As partidas já começaram. O formato fica mantido.</p><button class="btn" data-a="fmtEx">Autorizar mudança excepcional</button></div>`:
+ `<div class="box ${ok?'':'w'}"><p>${ok?`Tempo de jogo por jogador: ${hh(base)} prometido → ${hh(after)}. Igual ou maior.`:`Esse formato daria menos tempo de jogo (${hh(after)}) que os ${S.cfg.tbPerPlayer} tie-breaks prometidos (${hh(base)}).`}</p>${r.started?'<p>Jogos já disputados mantêm o formato em que foram jogados.</p>':''}</div>`}`,
+    foot:`<button class="btn p" data-a="fmtOk" ${lock||!ok||s.f===r.cur?'disabled':''}>Aprovar e aplicar</button>`};
+};
+SH.clEdit=s=>{
+  const d=s.d,cs=S.courts;
+  return{title:'Horário da clínica',body:`<div class="fld">${seg([['sat','Sábado'],['sun','Domingo']],d.day,'cld','data-k="day"')}</div><div class="fld"><span class="lbl">Quadra</span><div class="chips">${cs.map(c=>`<button class="chip" aria-pressed="${d.court===c.id}" data-a="cld" data-k="court" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div></div><div class="two fld"><label class="f"><span>Início</span><input class="in" type="time" data-f="cl" data-k="start" value="${d.start}"></label><label class="f"><span>Fim</span><input class="in" type="time" data-f="cl" data-k="end" value="${d.end}"></label></div>${s.err?`<p class="err">${esc(s.err)}</p>`:''}`,foot:`<button class="btn p" data-a="clSave">Salvar</button>`};
+};
+const findList=q=>{const n=q.trim().toLowerCase(),ps=S.people.filter(p=>p.status==='active'&&['t','clinic'].includes(catOf(p.cat).kind)&&p.name.toLowerCase().includes(n));
+  return ps.map(p=>`<button class="mrow" data-a="ficha" data-id="${p.id}"><span class="n">${esc(p.name)}</span><span class="v">${esc(catOf(p.cat).name)}</span></button>`).join('')||'<p class="note mt">Ninguém encontrado.</p>'};
+SH.find=s=>({title:'Jogadores',body:`<input class="in" id="fq" data-f="q" placeholder="Buscar jogador" value="${esc(s.q)}" autocomplete="off"><div id="findList" class="mt">${findList(s.q)}</div>`});
+SH.sun2=s=>{
+  const ps=tPlayers();
+  return{title:'2ª edição de domingo',body:`<p class="sub" style="margin-bottom:16px">Opcional: ${brl(S.fin.second)} por participante. A disponibilidade de cada um e das quadras é confirmada antes de programar.</p>${ps.map(p=>`<div style="border-top:1px solid var(--line)">${sw(p.sun2,'sun2tg','data-id="'+p.id+'"',esc(p.name)+' <span class="sub">'+esc(catOf(p.cat).name)+'</span>')}</div>`).join('')}`};
+};
+
+/* ---------- ajustes ---------- */
+SH.set=s=>({title:'Ajustes',body:`<div class="list">${[['slots','Reservas de quadra'],['rules','Regras do torneio'],['fin','Valores e financeiro'],['bak','Backup e restauração']].map(([k,t])=>`<button class="row" data-a="sub" data-k="${k}"><span class="n"><b>${t}</b></span>${ic('chev')}</button>`).join('')}</div>${UNDO.length?`<button class="btn mt2" data-a="undo">Desfazer última alteração</button>`:''}`});
+SH.slots=s=>{
+  const dh=d=>{const tot=S.courts.reduce((a,c)=>a+sum(cwins(c.id,d,false)),0);return tot};
+  const dayB=d=>{
+    const full=S.courts.reduce((a,c)=>a+sum(mergeW(S.slots.filter(x=>x.court===c.id&&x.day===d).map(x=>[tm(x.from),tm(x.to)]))),0);
+    const cov=S.courts.filter(c=>isCov(c.id)).reduce((a,c)=>a+sum(mergeW(S.slots.filter(x=>x.court===c.id&&x.day===d).map(x=>[tm(x.from),tm(x.to)]))),0);
+    return`<p class="lbl mt2">${DAYN[d]}</p><p class="note" style="margin-bottom:10px">${hh(full)} de quadra${cov!==full?` · ${hh(cov)} se chover`:''}</p>${S.slots.filter(x=>x.day===d).map(x=>`<div class="two fld" style="grid-template-columns:1.3fr 1fr 1fr 44px;align-items:center;gap:8px"><select class="in" data-f="slot" data-id="${x.id}" data-k="court" style="padding:0 8px">${S.courts.map(c=>`<option value="${c.id}" ${c.id===x.court?'selected':''}>${esc(c.name)}</option>`).join('')}</select><input class="in" type="time" data-f="slot" data-id="${x.id}" data-k="from" value="${x.from}" style="padding:0 6px"><input class="in" type="time" data-f="slot" data-id="${x.id}" data-k="to" value="${x.to}" style="padding:0 6px"><button class="ib" data-a="sldel" data-id="${x.id}" aria-label="Remover">${ic('x')}</button></div>`).join('')}<button class="lnk" data-a="sladd" data-v="${d}">${ic('plus')}&nbsp;Adicionar reserva</button>`};
+  return{title:'Reservas de quadra',body:dayB('sat')+dayB('sun')+(s.err?`<p class="err">${esc(s.err)}</p>`:'')};
+};
+const numF=(k,l,u)=>`<label class="f fld"><span>${l}${u?' ('+u+')':''}</span><input class="in" type="number" inputmode="numeric" min="0" data-f="cfg" data-k="${k}" value="${S.cfg[k]}"></label>`;
+SH.rules=s=>({title:'Regras do torneio',body:`<p class="sub" style="margin-bottom:16px">Normalmente você não precisa mexer aqui. O app escolhe o formato sozinho.</p>
+<p class="lbl">Tie-breaks</p><div class="two">${numF('tbMin','Duração','min')}${numF('tbPts','Pontos')}${numF('tbPerPlayer','Por jogador')}${numF('tbPerMatch','Por partida')}</div>
+<p class="lbl mt2">Sets</p><div class="two">${numF('s4Min','Set curto de 4 games','min')}${numF('s6Min','Set completo de 6 games','min')}</div>
+<p class="lbl mt2">Agenda</p><div class="two">${numF('rest','Descanso','min')}${numF('travel','Deslocamento entre locais','min')}${numF('step','Passo da agenda','min')}</div>
+<div class="fld">${sw(S.cfg.coveredFirst,'cfgtog','data-k="coveredFirst"','Priorizar quadras cobertas')}</div>
+<p class="lbl mt2">Fase final</p><div class="two">${numF('semisFrom','Semifinais a partir de (jogadores)')}${numF('finalFrom','Final a partir de (jogadores)')}</div>
+<p class="lbl mt2">Critérios de desempate, em ordem</p>${S.cfg.crit.map((k,i)=>`<div class="mrow"><span class="rk">${i+1}</span><span class="n">${esc(CRIT[k])}</span><button class="ib" data-a="crit" data-i="${i}" data-d="-1" ${i?'':'disabled style="opacity:.3"'} aria-label="Subir">▲</button><button class="ib" data-a="crit" data-i="${i}" data-d="1" ${i<S.cfg.crit.length-1?'':'disabled style="opacity:.3"'} aria-label="Descer">▼</button></div>`).join('')}`});
+SH.fin=s=>{
+  const act=S.people.filter(p=>p.status==='active'&&['t','clinic'].includes(catOf(p.cat).kind)),exp=act.reduce((a,p)=>a+fee(p),0),rec=act.filter(p=>p.pay==='paid'&&!p.courtesy).reduce((a,p)=>a+fee(p),0);
+  const cz=act.filter(p=>p.courtesy),co=cz.filter(p=>p.cBy!=='Professor').length;
+  const fl=(k,l)=>`<label class="f fld"><span>${l}</span><input class="in" type="number" inputmode="numeric" min="0" data-f="fin" data-k="${k}" value="${S.fin[k]}"></label>`;
+  return{title:'Valores e financeiro',body:`${kv('Previsto',brl(exp))}${kv('Recebido',brl(rec))}${kv('A receber',brl(exp-rec))}${kv('Cortesias',`${cz.length}${cz.length?` (${co} do organizador)`:''}`)}<p class="note mt">Cortesias do organizador não reduzem o repasse do professor parceiro.</p><p class="lbl mt2">Valores</p><div class="two">${fl('early','Inscrição antecipada')}${fl('onsite','No local')}${fl('referral','Desconto por indicação')}${fl('clinic','Clínica')}${fl('second','2ª edição')}</div>`};
+};
+SH.bak=s=>({title:'Backup e restauração',body:`<div class="gap"><button class="btn p" data-a="dl">Baixar backup</button><button class="btn" data-a="cpjson">Copiar backup (texto)</button></div>
+<p class="lbl mt2">Restaurar</p><label class="btn" style="cursor:pointer">Escolher arquivo<input type="file" id="bk_file" accept=".json,application/json" hidden></label><textarea class="in mt" id="bk_txt" placeholder="Ou cole aqui o backup"></textarea><button class="btn mt" data-a="imptxt">Restaurar do texto</button><p class="err" id="bk_err"></p>
+<p class="lbl mt2">Dados iniciais</p><button class="btn dng" data-a="reset" style="border-color:var(--line)">Voltar aos dados iniciais</button>`});
+
+/* ---------- renderização ---------- */
+function view(){return U.tab==='agenda'?vAgenda():(U.cat?vCat(U.cat):vGeral())}
+function render(){
+  const y=window.scrollY;
+  $('#view').innerHTML=view();
+  $$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===U.tab?'page':'false'));
+  renderSheet();renderToast();window.scrollTo(0,y);
+}
+function renderSheet(){
+  const root=$('#sh'),s=top();
+  if(!s){root.classList.remove('on');root.innerHTML='';root.dataset.k='';document.body.style.overflow='';return}
+  const R=SH[s.t]?.(s);if(!R){U.sheets.pop();return renderSheet()}
+  const key=s.t+'|'+(s.id||'')+'|'+(s.step??'')+'|'+U.sheets.length,old=$('.sh-body',root),keep=old&&root.dataset.k===key?old.scrollTop:0,fresh=root.dataset.k!==key;
+  root.innerHTML=`<div class="scrim" data-a="close"></div><div class="sheet ${fresh&&!root.classList.contains('on')?'new':''}" role="dialog" aria-modal="true"><div class="sh-top">${U.sheets.length>1?`<button class="ib" data-a="back" aria-label="Voltar">${ic('chevL')}</button>`:'<span class="ph"></span>'}<h2>${R.title}</h2><button class="ib" data-a="closeAll" aria-label="Fechar">${ic('x')}</button></div><div class="sh-body">${R.body}</div>${R.foot?`<div class="sh-foot">${R.foot}</div>`:''}</div>`;
+  root.classList.add('on');root.dataset.k=key;$('.sh-body',root).scrollTop=keep;document.body.style.overflow='hidden';
+}
+function renderToast(){let t=$('#toast');if(!U.toast){t&&t.remove();return}if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.innerHTML=`<span>${esc(U.toast.msg)}</span>${U.toast.undo?'<button data-a="undo">Desfazer</button>':''}`}
+const openS=o=>{U.sheets.push(o);renderSheet()};
+function go(tab){U.tab=tab;U.cat=null;U.sheets=[];render();window.scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){}}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toastShow(msg)}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toastShow(ok?msg:'Não foi possível copiar. Use “Ver mensagem” e copie o texto.')}}
+function importJSON(t){try{const o=JSON.parse(t);let n;if(o&&o.v===2&&Array.isArray(o.people)&&Array.isArray(o.cats))n=o;else if(o&&o.v===1&&Array.isArray(o.people))n=migrate(o);else throw 0;U.sheets=[];commit(()=>{S=n},'Dados restaurados.')}catch(e){const el=$('#bk_err');if(el)el.textContent='Arquivo inválido: não é um backup do Tennis Manager.'}}
+
+/* ---------- ações ---------- */
+const ACT={
+  close:()=>{U.sheets.pop();renderSheet()},closeAll:()=>{U.sheets=[];renderSheet()},back:()=>{U.sheets.pop();renderSheet()},undo,
+  home:()=>{U.cat=null;render();window.scrollTo(0,0)},
+  cat:t=>{U.cat=t.dataset.id;render();window.scrollTo(0,0)},
+  tg:t=>{U.open[t.dataset.k]=!U.open[t.dataset.k];render()},
+  day:t=>{U.day=t.dataset.v;render()},
+  settings:()=>openS({t:'set'}),sub:t=>openS({t:t.dataset.k}),
+  find:()=>openS({t:'find',q:''}),
+  sun2:()=>openS({t:'sun2'}),sun2tg:t=>{const p=person(t.dataset.id);commit(()=>{p.sun2=!p.sun2;if(p.sun2&&p.sun==='pending')p.sun='yes';H(p,p.sun2?'Inscrito na 2ª edição':'Saiu da 2ª edição')})},
+  ficha:t=>openS({t:'ficha',id:t.dataset.id}),
+  add:t=>openS({t:'edit',d:draftOf(null,t.dataset.cat)}),
+  edit:t=>openS({t:'edit',d:draftOf(person(t.dataset.id))}),
+  dset:t=>{const s=top(),k=t.dataset.k,v=t.dataset.v;s.d[k]=v;s.err='';if(k==='av'&&v==='custom'&&!/^\d/.test(s.d.from))s.d.from='08:00';renderSheet()},
+  dtog:t=>{const s=top(),k=t.dataset.k;s.d[k]=!s.d[k];if(k==='sun2'&&s.d.sun2&&s.d.sun==='pending')s.d.sun='yes';renderSheet()},
+  dop:t=>{const s=top();s.d.open[t.dataset.k]=!s.d.open[t.dataset.k];renderSheet()},
+  psave,
+  pcancel:t=>{const p=person(t.dataset.id);U.sheets=[];commit(()=>{p.status='cancelled';H(p,'Inscrição cancelada')},`${p.name}: inscrição cancelada. Agenda reorganizada.`)},
+  preact:t=>{const p=person(t.dataset.id);U.sheets=[];commit(()=>{p.status='active';H(p,'Inscrição reativada')},`${p.name} reativado(a). Agenda reorganizada.`)},
+  wacopy:t=>{const p=person(t.dataset.id),A=agendaFor(p.id);copyText(waText(p,A),'Mensagem copiada. Cole no WhatsApp.')},
+  match:t=>openS({t:'match',id:t.dataset.id}),
+  scadd:()=>{const s=top();s.sc.push(['','']);renderSheet()},scsave,
+  scclear:()=>{const s=top();U.sheets.pop();commit(()=>{delete S.results[s.id]},'Resultado removido.')},
+  mvopen:t=>openS({t:'mv',id:t.dataset.id}),
+  mvset:t=>{const s=top();s[t.dataset.k]=t.dataset.v;if(t.dataset.k==='day'&&!S.slots.some(x=>x.court===s.court&&x.day===s.day)){const c=S.slots.find(x=>x.day===s.day);if(c)s.court=c.court}s.chk=[];renderSheet()},mvsave,
+  blk:t=>openS({t:'blk',k:t.dataset.k}),
+  clinic:()=>openS({t:'clinic'}),
+  clEdit:()=>{const c=S.clinic;openS({t:'clEdit',d:{day:c.day,court:c.court,start:c.start,end:c.end}})},
+  cld:t=>{const s=top();s.d[t.dataset.k]=t.dataset.v;s.err='';renderSheet()},
+  clSave:()=>{const s=top(),d=s.d;if(tm(d.end)<=tm(d.start)){s.err='O fim precisa ser depois do início.';return renderSheet()}
+    const okw=cwins(d.court,d.day,false).some(([a,b])=>tm(d.start)>=a&&tm(d.end)<=b);if(!okw){s.err='Esse horário está fora das reservas ou com a quadra fechada pela chuva.';return renderSheet()}
+    U.sheets=[];commit(()=>Object.assign(S.clinic,{...d,needs:false,cancelled:false,done:false}),'Clínica remarcada.')},
+  clRefund:()=>{U.sheets=[];commit(()=>{S.clinic.cancelled=true;clinicPeople().forEach(p=>{if(!p.courtesy)p.pay='refunded';H(p,'Clínica cancelada, devolução')})},'Clínica cancelada. Marque as devoluções como feitas.')},
+  needs:()=>openS({t:'needs'}),
+  fmtAsk:t=>openS({t:'fmt',cat:t.dataset.cat,f:t.dataset.f}),
+  fmtPick:t=>openS({t:'fmt',cat:t.dataset.cat,f:catOf(t.dataset.cat).fmt||'tb'}),
+  fmtSel:t=>{top().f=t.dataset.f;renderSheet()},fmtEx:()=>{top().ex=true;renderSheet()},
+  fmtOk:()=>{const s=top(),c=catOf(s.cat);U.sheets=[];commit(()=>{c.fmt=s.f},`${c.name}: formato aplicado.`)},
+  wx:t=>{const d=t.dataset.day||U.day;openS({t:'wx',day:d,step:0,at:nowHM()})},
+  wxday:t=>{const s=top();s.day=t.dataset.v;renderSheet()},
+  wxgo:t=>{const s=top(),type=t.dataset.t;if(!/^\d\d:\d\d$/.test(s.at))return;s.type=type;
+    const items=type==='rain'?ackItems(s.day,tm(s.at)):[];s.items=items;s.ack={};s.part={};items.forEach(it=>{if(it.def)s.ack[it.id]=it.def});
+    if(items.length){s.step=1;renderSheet()}else wxProposal(s)},
+  ackset:t=>{const s=top();s.ack[t.dataset.id]=t.dataset.v;renderSheet()},
+  wxnext:()=>wxProposal(top()),
+  wxch:()=>{const s=top();s.showCh=!s.showCh;renderSheet()},
+  wxback:()=>{const s=top();s.step=s.items&&s.items.length?1:0;renderSheet()},
+  wxapply:()=>{const s=top();U.sheets=[];commit(()=>{S.weather.events.push({id:'w'+Date.now().toString(36),day:s.day,type:s.type,at:s.at});applyAck(s.items||[],s.ack||{},s.part||{})},s.type==='stop'?'Chuva parou. Aguardando liberação da quadra.':'Agenda reorganizada.','wx')},
+  sladd:t=>{const d=t.dataset.v;commit(()=>S.slots.push({id:'s'+Date.now().toString(36),court:S.courts[0].id,day:d,from:'08:00',to:'12:00'}))},
+  sldel:t=>commit(()=>{S.slots=S.slots.filter(x=>x.id!==t.dataset.id)},'Reserva removida. Agenda recalculada.'),
+  cfgtog:t=>commit(()=>{S.cfg[t.dataset.k]=!S.cfg[t.dataset.k]}),
+  crit:t=>{const i=+t.dataset.i,d=+t.dataset.d;commit(()=>{const a=S.cfg.crit,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]})},
+  dl:async()=>{try{await DL.save({filename:'tennis-manager-backup.json',data:JSON.stringify(S,null,1)});toastShow('Backup salvo.')}catch(e){toastShow('Download não concluído. Use “Copiar backup”.')}},
+  cpjson:()=>copyText(JSON.stringify(S),'Backup copiado.'),
+  imptxt:()=>importJSON($('#bk_txt').value),
+  reset:t=>{if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Toque de novo para confirmar';return}U.sheets=[];commit(()=>{S=seed()},'Dados iniciais restaurados.')}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t||t.disabled)return;if(t.dataset.tab){go(t.dataset.tab);return}const f=ACT[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.sheets.length)ACT.close()});
+document.addEventListener('input',e=>{
+  const t=e.target,f=t.dataset?.f;if(!f)return;const s=top();if(!s)return;
+  if(f==='d')s.d[t.dataset.k]=t.value;
+  else if(f==='cl')s.d[t.dataset.k]=t.value;
+  else if(f==='wxat')s.at=t.value;
+  else if(f==='sc')s.sc[+t.dataset.i][+t.dataset.j]=t.value.replace(/[^0-9]/g,'');
+  else if(f==='part'){const a=s.part[t.dataset.id]??=['',''];a[+t.dataset.j]=t.value.replace(/[^0-9]/g,'')}
+  else if(f==='q'){s.q=t.value;$('#findList').innerHTML=findList(s.q)}
+  else if(f==='mvt'){s.time=t.value;s.chk=[]}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,f=t.dataset?.f;
+  if(t.id==='bk_file'){const fl=t.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>importJSON(rd.result);rd.readAsText(fl);return}
+  if(!f)return;const s=top();
+  if(f==='wxat'){s.at=t.value;renderSheet()}
+  else if(f==='slot'){const x=S.slots.find(q=>q.id===t.dataset.id),k=t.dataset.k,n={...x,[k]:t.value};
+    if(!n.from||!n.to||tm(n.to)<=tm(n.from)){s.err='Cada reserva precisa terminar depois de começar.';return renderSheet()}
+    s.err='';commit(()=>Object.assign(x,n),'Reserva atualizada. Agenda recalculada.')}
+  else if(f==='cfg'){const v=Math.max(0,+t.value||0);if(['tbMin','tbPts','tbPerPlayer','tbPerMatch','s4Min','s6Min','step','semisFrom','finalFrom'].includes(t.dataset.k)&&v<1)return renderSheet();commit(()=>{S.cfg[t.dataset.k]=v})}
+  else if(f==='fin')commit(()=>{S.fin[t.dataset.k]=Math.max(0,+t.value||0)});
+});
+
+/* ---------- início ---------- */
+const start=d=>{$('[data-a=settings]').innerHTML=ic('gear');S=d&&d.v===2&&Array.isArray(d.people)?d:load();const h=location.hash.slice(1);if(h==='agenda')U.tab='agenda';recalc();save();render()};
+try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}})();
+
+
+
+}
+</script>
+</body>
+</html>
