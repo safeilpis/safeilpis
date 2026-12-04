@@ -230,7 +230,7 @@ label.f{display:block}
 <script>
 {
 /* ===== Tennis Manager 2.0: estado, formatos, clima e agendamento ===== */
-const KEY='tennis-manager-v2',KEY1='tennis-manager-v1';
+const KEY='tennis-manager-v2-1';
 let S,PLAN,W,UNDO=[],OV=null,VER=0;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -253,14 +253,11 @@ function seed(){
   const cz=(cond,rain)=>({courtesy:true,cBy:'Organizador',cCond:cond,rain,pref:'pin'});
   const ppl=[
     P('Carol Rabelo','clinic',{sub:'Influencer'}),P('Kamila D’aghetti','clinic',{sub:'Influencer'}),P('Gessica Savoldi','clinic',{sub:'Influencer'}),
-    P('Kelly','clinic',{sub:'Super iniciante'}),P('Bruna','clinic',{sub:'Super iniciante'}),P('Roberto','clinic',{sub:'Super iniciante'}),P('Aninha','clinic',{sub:'Super iniciante',notes:'Criança'}),
     P('Brett James','A'),P('César','A'),P('Henrique','A'),
-    P('Raphael Corradini','B'),P('James Moreira','B'),P('Luciana','B',{sat:pm(),avSet:true,notes:'Somente sábado à tarde'}),
-    P('Rafaella','B',{sat:am(),avSet:true,notes:'Somente sábado pela manhã'}),P('Bárbara','B',{sat:am(),avSet:true,notes:'Somente sábado pela manhã'}),
-    P('Junh','B',cz('Uso da quadra de Pinheiros','confirm')),P('Michel','B'),
-    P('Renata','C'),P('Rodrigo','C',cz('Uso da quadra de Pinheiros','confirm')),P('Luana','C',cz('Uso da quadra de Pinheiros','confirm')),
-    P('Isabel','C',{status:'cancelled',hist:[{t,m:'Cadastro criado'},{t,m:'Inscrição cancelada'}]}),
-    P('Felipe','I',{notes:'4ª classe'}),P('Vinicius Fazano','I'),
+    P('Raphael Corradini','B'),P('James Moreira','B'),P('Luciana','B',{sat:pm(),avSet:true,pay:'paid',notes:'Somente sábado à tarde'}),
+    P('Rafaella','B',{sat:am(),avSet:true,notes:'Somente sábado cedo'}),P('Bárbara','B'),P('Michel','B'),P('Lauriano','B'),P('Júlia Fernandez','B'),P('Débora','B',{pay:'paid'}),
+    P('Rodrigo','C',cz('Uso da quadra de Pinheiros','confirm')),P('Luana','C',cz('Uso da quadra de Pinheiros','confirm')),P('Tomás','C',{notes:'9 anos'}),P('Carolina','C',{courtesy:true,cBy:'Organizador',cCond:'',rain:'yes'}),P('Wesley','C',{pay:'paid'}),
+    P('Vinicius Fazano','I'),P('Gabriel','I'),
     P('Carol (convidada)','tbd',{...cz('Uso da quadra de Pinheiros','confirm'),notes:'Vaga adicional, distinta de Carol Rabelo'})
   ];
   for(let i=1;i<=10;i++)ppl.push(P('Cliente Pinheiros '+i,'tbd',{...cz('Cliente Pinheiros','no'),notes:'Vaga provisória'}));
@@ -293,7 +290,6 @@ function migrate(o){
 }
 function load(){
   try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(o&&o.v===2&&Array.isArray(o.people))return o}}catch(e){}
-  try{const j=localStorage.getItem(KEY1);if(j){const o=JSON.parse(j);if(o&&o.v===1&&Array.isArray(o.people))return migrate(o)}}catch(e){}
   return seed();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
