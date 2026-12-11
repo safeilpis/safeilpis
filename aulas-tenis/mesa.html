@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mesa do torneio · Lançamentos</title>
+<style>
+:root{color-scheme:light;--bg:#fff7fa;--card:#fff;--ink:#2a1720;--mute:#7a5c69;--pink:#e0457b;--pink2:#f7c6d8;--soft:#fdebf2;--line:#f3d6e2;--ok:#1f8a5b;--okbg:#e3f5ec;--warn:#8a5a00;--warnbg:#fff3cd;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+.w{max-width:640px;margin:0 auto;padding:0 16px 72px}
+header{padding:22px 0 6px}
+h1{font-size:22px;line-height:1.2;margin:0}
+.sub{color:var(--mute);font-size:14px;margin:6px 0 0}
+.tabs{position:sticky;top:0;z-index:5;margin:14px -16px 0;padding:10px 16px;background:rgba(255,247,250,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.tab{flex:1;font:inherit;font-size:14px;font-weight:700;color:var(--mute);background:#fff;border:1.5px solid var(--line);border-radius:14px;min-height:46px;padding:4px;cursor:pointer;line-height:1.15}
+.tab[aria-selected=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.tab:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.q,.in{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px;background:#fff;color:var(--ink)}
+textarea.in{min-height:110px;resize:vertical}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
+.chip{flex:none;font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--pink);background:var(--soft);color:var(--pink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.card .k{font-size:13px;color:var(--mute);font-weight:600}
+.card .p{font-size:17px;font-weight:700;line-height:1.3;margin:2px 0;overflow-wrap:anywhere}
+.card .p .x{color:var(--mute);font-weight:500;margin:0 4px}
+.card.d{opacity:.7}
+.tag{display:inline-block;margin:4px 6px 0 0;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--soft);color:var(--pink)}
+.tag.d{background:var(--okbg);color:var(--ok)}
+.btn{font:inherit;font-weight:800;font-size:16px;border:1.5px solid var(--pink);background:#fff;color:var(--pink);border-radius:14px;min-height:48px;padding:0 16px;cursor:pointer;width:100%;margin-top:10px}
+.btn.p{background:var(--pink);color:#fff}
+.btn.s{min-height:42px;font-size:14px;width:auto;margin:6px 6px 0 0;padding:0 14px}
+.btn[disabled]{opacity:.45;cursor:default}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center;margin-top:8px}
+.sc span{overflow-wrap:anywhere;font-weight:700}
+.sc input{text-align:center}
+.lbl{font-size:13px;font-weight:800;color:var(--pink);margin:16px 0 4px;text-transform:uppercase;letter-spacing:.02em}
+.note{color:var(--mute);font-size:14px}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0}
+.box{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--warnbg);color:var(--warn);font-size:15px}
+.box.ok{background:var(--okbg);color:var(--ok)}
+.empty{margin-top:14px;padding:18px;border-radius:16px;background:#fff;border:1px dashed var(--pink2);color:var(--mute);text-align:center}
+.q1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.q1 button{flex:none;font:inherit;font-size:14px;font-weight:700;border:0;background:none;color:var(--bad);min-height:40px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+{
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const loc=k=>{const v=store.get(k);return v&&/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(v)?v:null};
+const API=loc('tm-gh-api')||'https://api.github.com',RAW=loc('tm-gh-raw')||'https://gist.githubusercontent.com';
+const rawH=(()=>{let h=(location.hash||'')+(location.search||'');try{h=decodeURIComponent(h)}catch(e){}return h})();
+const hp={get(k){const m=new RegExp('[#?&]'+k+'=([^&\\s#]*)').exec(rawH);return m?m[1]:''}};
+const TK=((/^[0-9a-f]{20,40}/i.exec(hp.get('t'))||[''])[0]).toLowerCase(),US=((/^[0-9A-Za-z-]{1,39}/.exec(hp.get('u'))||[''])[0]);
+const app=document.getElementById('app');
+const QK='tm-mesa-q-'+TK;
+let D=null,st='',tab=store.get('tm-mesa-tab')||'pl',day='sat',qs='',open=null,draft={},err='',Q=[];
+try{Q=JSON.parse(store.get(QK)||'[]');if(!Array.isArray(Q))Q=[]}catch(e){Q=[]}
+const saveQ=()=>store.set(QK,JSON.stringify(Q.slice(-60)));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+async function getGist(id,file){
+  try{const r=await fetch(API+'/gists/'+id,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});if(r.ok){const g=await r.json(),f=g.files&&g.files[file];if(f){if(!f.truncated)return f.content;const q=await fetch(f.raw_url,{cache:'no-store'});if(q.ok)return q.text()}}}catch(e){}
+  if(US){try{const r=await fetch(`${RAW}/${US}/${id}/raw/${file}?v=${Date.now()}`,{cache:'no-store'});if(r.ok)return r.text()}catch(e){}}
+  return null}
+async function live(){
+  const txt=await getGist(TK,'professor.json');
+  if(txt){try{const n=JSON.parse(txt);if(n&&n.v&&Array.isArray(n.it)){D=n;st='';store.set('tm-mesa-d-'+TK,txt)}}catch(e){}if(!D)st='fail'}
+  else{if(!D){const c=store.get('tm-mesa-d-'+TK);if(c){try{D=JSON.parse(c)}catch(e){}}}st=D?'off':'fail'}
+  if(!(open&&document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))shell()}
+const catN=id=>{const c=(D.cats||[]).find(x=>x.id===id);return c?c.n:''};
+const nameOf=id=>{for(const c of D.cats||[])for(const p of c.pl)if(p.i===id)return p.n;return id};
+const dayTxt=d=>d==='sun'?'dom':'sáb';
+const FL={pc:'Pontos no placar corrido',tb:'Pontos do tie-break',md3:'Games (melhor de 3)',set:'Games do set'};
+const newId=()=>'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function opText(o){
+  if(o.t==='msg')return 'Pedido: '+o.x;
+  if(o.t==='abs')return {absent:'Falta',cancelled:'Cancelamento',active:'Volta a participar'}[o.v]+': '+nameOf(o.p);
+  const x=D.it.find(i=>i.i===o.m);return 'Placar: '+nameOf(o.ai)+' '+o.a+'–'+o.b+(o.tb?' ('+o.tb[0]+'–'+o.tb[1]+')':'')+' '+nameOf(o.bi)+(x?' · '+catN(x.ci)+' · '+dayTxt(x.d)+' '+x.s:'')}
+function b64(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function link(list){return D.org?D.org+'#op='+b64({v:1,ops:list.map(({i,t,m,a,b,tb,ai,bi,p,v,x})=>({i,t,m,a,b,tb,ai,bi,p,v,x}))}):''}
+function message(list){
+  const l=link(list);
+  return `🎾 Lançamentos do torneio (Augusto)\n\n${list.map((o,i)=>(i+1)+'. '+opText(o)).join('\n')}\n\nToque para revisar e aplicar no organizador:\n${l}`}
+function placar(){
+  const q=norm(qs).trim();
+  let L=D.it.filter(x=>(x.k==='g'||x.k==='f')&&x.ai&&x.bi&&x.d===day&&(!q||norm([x.a,x.b,catN(x.ci)].join(' ')).includes(q)));
+  let h=`<div class="chips">${[['sat','Sábado'],['sun','Domingo']].map(([v,l])=>`<button class="chip" aria-pressed="${day===v}" data-day="${v}">${l}</button>`).join('')}</div>`;
+  h+=`<input class="q" id="qs" type="search" placeholder="Buscar jogador ou categoria" value="${E(qs)}" autocomplete="off">`;
+  if(!L.length)return h+'<div class="empty">Nenhum jogo com os dois jogadores definidos neste dia.</div>';
+  const todo=L.filter(x=>x.st!=='d'),done=L.filter(x=>x.st==='d');
+  const card=x=>{const isOpen=open===x.i,dr=draft[x.i]||{a:'',b:'',ta:'',tb:''},queued=Q.some(o=>o.t==='res'&&o.m===x.i);
+    let b=`<div class="card ${x.st==='d'?'d':''}"><div class="k">${E(x.s)} · ${E(x.c)} · ${E(catN(x.ci))}${x.k==='f'?' · Final':''}</div><div class="p">${E(x.a)}<span class="x">×</span>${E(x.b)}</div>`;
+    if(x.st==='d')b+=`<span class="tag d">Concluído${x.sc?' · '+E(x.sc):''}</span>`;else if(x.st==='l')b+=`<span class="tag">Em andamento</span>`;
+    if(queued)b+=`<span class="tag">Na fila</span>`;
+    if(!isOpen)b+=`<button class="btn s" data-open="${E(x.i)}">${x.st==='d'?'Corrigir placar':'Lançar placar'}</button>`;
+    else{b+=`<p class="note" style="margin:10px 0 0">${E(FL[x.f]||'Placar')}</p><div class="sc"><span>${E(x.a)}</span><input class="in" inputmode="numeric" data-f="a" data-m="${E(x.i)}" value="${E(dr.a)}" aria-label="${E(x.a)}"></div><div class="sc"><span>${E(x.b)}</span><input class="in" inputmode="numeric" data-f="b" data-m="${E(x.i)}" value="${E(dr.b)}" aria-label="${E(x.b)}"></div>`;
+      if(x.f==='set')b+=`<p class="note" style="margin:10px 0 0">Se foi 7–6, pontos do tie-break (opcional)</p><div class="sc"><span>${E(x.a)}</span><input class="in" inputmode="numeric" data-f="ta" data-m="${E(x.i)}" value="${E(dr.ta)}"></div><div class="sc"><span>${E(x.b)}</span><input class="in" inputmode="numeric" data-f="tb" data-m="${E(x.i)}" value="${E(dr.tb)}"></div>`;
+      if(err)b+=`<p class="err">${E(err)}</p>`;
+      b+=`<div class="two"><button class="btn p" data-addres="${E(x.i)}">Adicionar à fila</button><button class="btn" data-close="1">Cancelar</button></div>`}
+    return b+'</div>'};
+  return h+todo.map(card).join('')+(done.length?`<p class="lbl">Concluídos</p>`+done.map(card).join(''):'')}
+function faltas(){
+  const q=norm(qs).trim();let h=`<input class="q" id="qs" type="search" placeholder="Buscar jogador" value="${E(qs)}" autocomplete="off">`,n=0;
+  for(const c of D.cats||[]){const pl=c.pl.filter(p=>p.i&&(!q||norm(p.n).includes(q)));if(!pl.length)continue;n++;
+    h+=`<p class="lbl">${E(c.n)}</p>`+pl.map(p=>{const out=p.s==='fal'||p.s==='can',lb=p.s==='fal'?'falta registrada':p.s==='can'?'cancelou':'';
+      return `<div class="card"><div class="p">${E(p.n)}</div>${lb?`<span class="tag">${lb}</span>`:''}<div>${out?`<button class="btn s" data-abs="${E(p.i)}" data-v="active">Voltou a participar</button>`:`<button class="btn s" data-abs="${E(p.i)}" data-v="absent">Faltou</button><button class="btn s" data-abs="${E(p.i)}" data-v="cancelled">Cancelou</button>`}</div></div>`}).join('')}
+  return h+(n?'':'<div class="empty">Nenhum jogador encontrado.</div>')}
+function pedido(){
+  return `<p class="note" style="margin-top:14px">Descreva a alteração que precisa (por exemplo: chuva na quadra 2, atraso, trocar horário). O Lucas decide e atualiza o cronograma.</p><textarea class="in" id="ped" maxlength="300" placeholder="Escreva aqui">${E(draft.msg||'')}</textarea>${err?`<p class="err">${E(err)}</p>`:''}<button class="btn p" data-addmsg="1">Adicionar à fila</button>`}
+function fila(){
+  if(!Q.length)return '<div class="empty">A fila está vazia. Lance placares, faltas ou pedidos nas outras abas e envie tudo de uma vez.</div>';
+  const org=!!D.org,wa=String(D.lw||'').replace(/\D/g,'');
+  let h=`<p class="note" style="margin-top:14px">Estes lançamentos só valem depois que o Lucas tocar no link e aplicar. Você pode enviar de novo se precisar.</p>`+Q.map((o,i)=>`<div class="card"><div class="q1"><div>${E(opText(o))}${o.sent?'<div><span class="tag d">Enviado</span></div>':''}</div><button data-rm="${i}" aria-label="Remover">Remover</button></div></div>`).join('');
+  if(!org)h+=`<div class="box"><b>O link do organizador ainda não está configurado.</b> Peça ao Lucas para abrir o app dele e tocar em Publicar agora.</div>`;
+  h+=`<button class="btn p" data-send="1" ${org?'':'disabled'}>Enviar ${Q.length===1?'o lançamento':'os '+Q.length+' lançamentos'} ao Lucas pelo WhatsApp</button><button class="btn" data-copy="1" ${org?'':'disabled'}>Copiar mensagem</button><button class="btn" data-clear="1">Limpar enviados</button>`;
+  return h}
+function body(){if(tab==='fa')return faltas();if(tab==='pe')return pedido();if(tab==='fi')return fila();return placar()}
+function shell(){
+  if(!TK){app.innerHTML='<div style="padding:24px 0"><h1>Link inválido</h1><p class="sub">Este endereço não tem a mesa. Peça o link de novo ao organizador e abra o link inteiro.</p></div>';return}
+  if(!D){app.innerHTML=st==='fail'?'<div style="padding:24px 0"><h1>Sem conexão</h1><p class="sub">Não consegui abrir agora. Verifique a internet e tente de novo.</p><button class="btn" id="rt">Tentar de novo</button></div>':'<div style="padding:24px 0"><h1>Carregando…</h1></div>';const r=document.getElementById('rt');if(r)r.onclick=()=>{st='';shell();live()};return}
+  const y=window.scrollY,nq=Q.length;
+  app.innerHTML=`<header><h1>Mesa do torneio</h1><p class="sub">Você lança aqui e envia ao Lucas pelo WhatsApp. Ele confirma com um toque. Sem login e sem token.${st==='off'?' · Sem internet: mostrando a última versão.':''}</p></header>
+<div class="tabs" role="tablist">${[['pl','Placar'],['fa','Faltas'],['pe','Pedido'],['fi','Fila'+(nq?' ('+nq+')':'')]].map(([v,l])=>`<button class="tab" role="tab" aria-selected="${tab===v}" data-tab="${v}">${l}</button>`).join('')}</div>${body()}`;
+  window.scrollTo(0,y)}
+function intOk(v){return /^\d{1,2}$/.test(String(v).trim())}
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='qs'){qs=t.value;const p=t.selectionStart;shell();const n=document.getElementById('qs');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}return}
+  if(t.id==='ped'){draft.msg=t.value;return}
+  if(t.dataset&&t.dataset.f){const d=draft[t.dataset.m]=draft[t.dataset.m]||{a:'',b:'',ta:'',tb:''};d[t.dataset.f]=t.value}});
+app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;store.set('tm-mesa-tab',tab);open=null;err='';shell();return}
+  if(t.dataset.day){day=t.dataset.day;shell();return}
+  if(t.dataset.open){open=t.dataset.open;err='';shell();return}
+  if(t.dataset.close){open=null;err='';shell();return}
+  if(t.dataset.addres){const id=t.dataset.addres,x=D.it.find(i=>i.i===id),d=draft[id]||{};
+    if(!x)return;if(!intOk(d.a)||!intOk(d.b)){err='Digite o placar dos dois jogadores (números de 0 a 99).';shell();return}
+    const o={i:newId(),t:'res',m:id,a:+d.a,b:+d.b,ai:x.ai,bi:x.bi};
+    if(x.f==='set'&&String(d.ta||'').trim()!==''&&String(d.tb||'').trim()!==''){if(!intOk(d.ta)||!intOk(d.tb)){err='Tie-break: use números de 0 a 99.';shell();return}o.tb=[+d.ta,+d.tb]}
+    Q=Q.filter(q=>!(q.t==='res'&&q.m===id));Q.push(o);saveQ();delete draft[id];open=null;err='';tab='fi';store.set('tm-mesa-tab',tab);shell();return}
+  if(t.dataset.abs){const p=t.dataset.abs,v=t.dataset.v;Q=Q.filter(q=>!(q.t==='abs'&&q.p===p));Q.push({i:newId(),t:'abs',p,v});saveQ();tab='fi';store.set('tm-mesa-tab',tab);shell();return}
+  if(t.dataset.addmsg){const x=String(draft.msg||'').trim();if(!x){err='Escreva o pedido.';shell();return}Q.push({i:newId(),t:'msg',x:x.slice(0,300)});saveQ();draft.msg='';err='';tab='fi';store.set('tm-mesa-tab',tab);shell();return}
+  if(t.dataset.rm!=null){Q.splice(+t.dataset.rm,1);saveQ();shell();return}
+  if(t.dataset.clear){Q=Q.filter(o=>!o.sent);saveQ();shell();return}
+  if(t.dataset.copy){const m=message(Q);(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(m):Promise.reject()).then(()=>{t.textContent='Copiado'},()=>{t.textContent='Não consegui copiar'});return}
+  if(t.dataset.send){if(!D.org)return;const wa=String(D.lw||'').replace(/\D/g,''),url=`https://wa.me/${wa}?text=${encodeURIComponent(message(Q))}`;Q.forEach(o=>o.sent=1);saveQ();try{const w=window.open(url,'_blank');if(w){try{w.opener=null}catch(x){}}else location.href=url}catch(x){location.href=url}shell();return}});
+live();setInterval(()=>{if(!document.hidden)live()},90000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)live()});
+}
+</script>
+</body>
+</html>
