@@ -3092,6 +3092,15 @@ const PROG4={...PROG3,v:'d4',
   clinic:{start:'09:28',end:'10:28'},clinicDone:true,
   fin:{'B|FA':['pin','12:45'],'B|FB':['m1','16:54'],'C|F':['m2','16:15'],'I|F':['pin','18:11']},finSoft:['C|F','I|F'],pinEnd:'19:11',
   dup:{...PROG3.dup,s:'12:06'},guest:{id:'B|X|convidados1',cat:'B',la:'Marcelo',lb:'Rodrigo (convidado do empreendimento)',court:'pin',s:'12:28',dur:17}};
+/* Programação definitiva das 11:05 de 12/12 */
+const PROG5={...PROG4,v:'d5',
+  g:[['B','p10','p14','pin','07:00','keep'],['B','p11','p14','pin','07:22','keep'],['B','p10','p15','pin','08:08','keep'],['B','p08','p11','pin','08:32','keep'],['B','p07','p08','pin','09:06','keep'],['B','p15','p07','pin','10:54'],['B','p47','p14','pin','11:16'],['B','p07','p47','pin','11:38'],
+     ['C','CAM','PAM','pin','12:41'],['C','p17','CAM','pin','13:08'],['C','p16','p19','pin','13:35'],['C','p17','p19','pin','14:02'],['C','p16','PAM','pin','14:29'],
+     ['I','p06','p41','pin','14:58'],['I','p36','p41','pin','15:25'],['I','p06','p36','pin','15:52'],['I','p22','p34','pin','16:19'],['I','p22','p37','pin','16:46'],['I','p34','p37','pin','17:13'],
+     ['C','p13','PAC','m1','12:00'],['C','p18','PAC','m1','12:27'],['B','p12','p35','m1','15:03'],['B','p09','p35','m1','15:33'],['B','p09','p12','m1','16:00'],
+     ['C','p13','p20','m2','13:30'],['C','p20','p18','m2','13:57']],
+  fin:{'B|FA':['pin','12:08'],'B|FB':['m1','16:54'],'C|F':['m2','16:15'],'I|F':['pin','17:50']},pinEnd:'19:00',
+  res:[...PROG3.res,['p07','p08',26,21]],live:[['p15','p07','10:54']],dup:null,guest:null,cancelAmi:['B|X|dupla1','B|X|convidados1']};
 function progMap(){
   const known=new Set(PROG.known),C=S.people.filter(p=>p.cat==='C'&&!known.has(p.id)),sv=S.progMap||{},m={},miss=[];
   for(const k of['CAM','PAM','PAC']){let id=sv[k]&&C.some(p=>p.id===sv[k])?sv[k]:null;
@@ -3100,7 +3109,7 @@ function progMap(){
   return{m,miss,C}}
 const progRef=(t,M)=>M[t]||t;
 /* ids dos jogos, na mesma regra do motor (menor id primeiro; repetição ganha |1) */
-function progGames(M,SP){SP=SP||PROG4;const cnt={},L=[];
+function progGames(M,SP){SP=SP||PROG5;const cnt={},L=[];
   for(const[c,a0,b0,court,t,keep]of SP.g){const a=progRef(a0,M),b=progRef(b0,M),[x,y]=a<b?[a,b]:[b,a],k=c+'|'+x+'|'+y;cnt[k]=cnt[k]||0;
     const d=c==='B'&&PROG.groups.B[0].includes(a0)?PROG.durG['B|0']:fdur(satF());L.push({id:k+'|'+cnt[k]++,cat:c,a,b,court,s:tm(t),e:tm(t)+d,keep:!!keep})}
   return L}
@@ -3108,16 +3117,18 @@ const progCount=()=>{const act=S.people.filter(p=>p.status==='active'&&isT(p));r
 /* o que impede aplicar: nomes não identificados, fichas inexistentes, falta registrada ou placar em jogo que sairia */
 function progPre(){
   const{m,miss}=progMap(),err=[];if(miss.length)return{ok:false,miss,err};
-  const G=progGames(m,PROG4),ids=new Set(G.flatMap(g=>[g.a,g.b]));
+  const G=progGames(m,PROG5),ids=new Set(G.flatMap(g=>[g.a,g.b]));
   for(const id of ids){const p=person(id);if(!p)err.push(`Ficha ${id} não encontrada.`);else if(p.status!=='active')err.push(`${p.name} está ${p.status==='absent'?'com falta':'cancelado(a)'}; reative antes ou o jogo ficaria sem adversário.`)}
   const keep=new Set(G.map(g=>g.id));
   for(const[id,r]of Object.entries(S.results||{})){const q=id.split('|');if(q.length===4&&['B','C','I'].includes(q[0])&&q[1]!=='X'&&(counted(r.st)||isFixed(r.st))&&!keep.has(id))err.push(`Já existe placar ou jogo em andamento em ${sname(q[1])} × ${sname(q[2])}; esse jogo sairia da programação.`)}
   for(const pid of[PROG3.dup.a,PROG3.dup.a2,PROG3.dup.b,PROG3.dup.b2])if(person(pid)?.status!=='active')err.push(`${person(pid)?.name||pid} não está ativo(a); a dupla ficaria incompleta.`)
   return{ok:!err.length,miss,err,m}}
-function progApply(M,SP){SP=SP||PROG4;
+function progApply(M,SP){SP=SP||PROG5;
   for(const[x,y,sx,sy]of SP.res||[]){const[a,b,sa,sb]=x<y?[x,y,sx,sy]:[y,x,sy,sx],id=`B|${a}|${b}|0`,r=RES(id)||{};if(r.st==='done')continue;
     const o=(PLAN&&PLAN.main&&PLAN.main.out[id])||(r.pos)||(S.pos||{})[id],pos=o&&!o.virtual?{day:o.day,court:o.court,s:o.s,e:o.e}:null;
     S.results[id]={...r,st:'done',sc:[sa,sb],raw:null,pen:false,tb:null,a,b,pos,end:null,at:stamp()};delete S.results[id].part;delete S.results[id].ghost}
+  for(const[x,y,t]of SP.live||[]){const[a,b]=x<y?[x,y]:[y,x],id=`B|${a}|${b}|0`;if(RES(id))continue;S.results[id]={st:'live',a,b,pos:{day:'sat',court:'pin',s:tm(t),e:tm(t)+22},at:stamp()}}
+  for(const id of SP.cancelAmi||[]){if(isFixed(RES(id)?.st||''))continue;S.friendlies=(S.friendlies||[]).filter(f=>f.id!==id);delete(S.pos||{})[id];delete S.results[id]}
   if(SP.prop)S.cfg.prop=true;
   for(const pid of SP.out){const p=person(pid);if(p&&p.status!=='cancelled'){p.status='cancelled';H(p,'Fora deste torneio (programação definitiva)')}}
   for(const[c,gs]of Object.entries(SP.groups))S.groups[c]=gs.map(g=>g.map(t=>progRef(t,M)));
@@ -3126,7 +3137,7 @@ function progApply(M,SP){SP=SP||PROG4;
   S.pos=keep;for(const g of G){if(fx(g.id))continue;if(g.keep&&old[g.id]){S.pos[g.id]={...old[g.id],lock:true};continue}S.pos[g.id]={day:'sat',court:g.court,s:g.s,e:g.e,lock:true}}
   S.mids=G.map(g=>g.id).concat((S.mids||[]).filter(k=>{const q=k.split('|');return!(q.length===4&&['B','C','I'].includes(q[0]))}));
   S.cfg.needX=clone(SP.needX);S.cfg.durG=clone(SP.durG);S.cfg.extraOn=false;S.cfg.amiPrio=SP.amiPrio.slice();S.cfg.amiNo=SP.amiNo.slice();
-  S.cfg.finFix=S.cfg.finFix||{};for(const[f,[c,s]]of Object.entries(SP.fin))S.cfg.finFix[f]={court:c,s};
+  S.cfg.finFix=S.cfg.finFix||{};for(const[f,[c,s]]of Object.entries(SP.fin))S.cfg.finFix[f]={court:c,s};for(const f of Object.keys(SP.fin))if(!fx(f))delete S.pos[f];
   S.clinic.start=SP.clinic.start;S.clinic.end=SP.clinic.end;S.clinic.extra=(SP.clinicX||[]).slice();S.cfg.finSoft=(SP.finSoft||[]).slice();if(SP.clinicDone){S.clinic.st='done';S.clinic.cancelled=false}
   if(SP.pinEnd){const sl=S.slots.find(x=>x.court==='pin'&&x.day==='sat');if(sl&&tm(sl.to)<tm(SP.pinEnd))sl.to=SP.pinEnd}
   S.friendlies=S.friendlies||[];
@@ -3142,10 +3153,10 @@ function progApply(M,SP){SP=SP||PROG4;
   S.progMap=clone(M);S.prog={v:SP.v,at:stamp()}}
 /* depois de aprovada: confere se o plano atual ainda é exatamente o aprovado */
 function progState(){
-  if(!S.prog||S.prog.v!=='d4')return{applied:false,bad:[]};const P=PLAN&&PLAN.main;if(!P)return{applied:true,bad:[]};
+  if(!S.prog||S.prog.v!=='d5')return{applied:false,bad:[]};const P=PLAN&&PLAN.main;if(!P)return{applied:true,bad:[]};
   if(S.weather.events.length)return{applied:true,wx:true,bad:[]};
   const M=S.progMap||{},bad=[];
-  const SP=PROG4;for(const g of progGames(M,SP)){if(isFixed(RES(g.id)?.st||'')||g.keep)continue;const o=P.out[g.id];if(!o||o.virtual||o.day!=='sat'||o.court!==g.court||o.s!==g.s)bad.push(`${sname(g.a)} × ${sname(g.b)} (${hm(g.s)})`)}
+  const SP=PROG5;for(const g of progGames(M,SP)){if(isFixed(RES(g.id)?.st||'')||g.keep)continue;const o=P.out[g.id];if(!o||o.virtual||o.day!=='sat'||o.court!==g.court||o.s!==g.s)bad.push(`${sname(g.a)} × ${sname(g.b)} (${hm(g.s)})`)}
   for(const pid of PROG.out){const p=person(pid);if(p&&p.status==='active')bad.push(`${p.name} voltou para a lista`)}
   for(const[f,[c,s]]of Object.entries(SP.fin)){if(isFixed(RES(f)?.st||''))continue;const o=P.out[f];if(!o||o.virtual||o.court!==c||o.s!==tm(s))bad.push(`Final ${f}`)}
   return{applied:true,bad}}
@@ -3155,10 +3166,10 @@ function progH(){
   if(SIM)return'';const st=progState(),n=progCount(),cnt=`${n.sat} no sábado + ${n.so} só no domingo = ${n.sat+n.so}`;
   const n3=esc(Object.keys(S.cfg.needX||PROG3.needX).map(sname).join(' e ')),prop=sw(S.cfg.prop,'progprop','',`<b>Critério proporcional no B1</b><small style="display:block">${S.cfg.prop?'Ligado: vale a média por jogo (vitórias ÷ jogos, depois saldo ÷ jogos). '+n3+' jogam 3 vezes; os outros, 2.':'Desligado: vale o total de vitórias. '+n3+' têm 3 jogos para somar vitórias; os outros, 2.'}</small>`);
   const ami=amiCount(),amiB=`<button class="btn mt" data-a="amiopen">Amistosos: ${ami.ok} ${ami.ok===1?'aprovado':'aprovados'} · ${ami.sug} ${ami.sug===1?'sugestão':'sugestões'}</button>`;
-  if(st.applied&&!st.bad.length)return`<div class="box adjb"><p><b>✓ Programação atualizada (12/12, retomada 11:00)</b>${S.prog.at?` em ${esc(S.prog.at)}`:''}</p><p class="note">${esc(cnt)}.${st.wx?' Com chuva informada, vale a programação da chuva.':''}</p>${progSoftH()}${amiB}<div class="mt">${prop}</div></div>`;
-  const pre=progPre();let h=`<div class="box w adjb"><p><b>${st.applied?'A programação mudou depois da aprovação':'Atualização da programação · retomada às 11:00'}</b></p>`;
+  if(st.applied&&!st.bad.length)return`<div class="box adjb"><p><b>✓ Programação definitiva aplicada (12/12, 11:05)</b>${S.prog.at?` em ${esc(S.prog.at)}`:''}</p><p class="note">${esc(cnt)}.${st.wx?' Com chuva informada, vale a programação da chuva.':''}</p>${progSoftH()}${amiB}<div class="mt">${prop}</div></div>`;
+  const pre=progPre();let h=`<div class="box w adjb"><p><b>${st.applied?'A programação mudou depois da aprovação':'Programação definitiva · 11:05'}</b></p>`;
   if(st.applied)h+=`<p class="note">Fora do horário aprovado: ${esc(st.bad.slice(0,4).join('; '))}${st.bad.length>4?'…':''}. Toque para revisar e reaplicar.</p>`;
-  else h+=`<p class="note">Nada muda até você revisar e aprovar. Placares e jogos já feitos ficam. Os links não mudam.</p><p class="mt">Clínica concluída · Débora × Raphael 11:00 · duplas amistosas 12:06 · Marcelo × Rodrigo (convidado) 12:28 · final B1 12:45 · C em Pinheiros 13:12–15:27 · intermediários 15:29–18:11 · final dos intermediários 18:11–19:11 · final C 16:15 no Morumbi. Placares lançados ficam. Morumbi e domingo iguais.</p>`;
+  else h+=`<p class="note">Nada muda até você revisar e aprovar. Placares e jogos já feitos ficam. Os links não mudam.</p><p class="mt">Lança Raphael 26 × 21 James e marca Débora × Raphael em andamento (placares já lançados ficam) · cancela as duplas e Marcelo × Rodrigo · final B1 12:08 · C em Pinheiros 12:41–14:56 · intermediários 14:58–17:40 (6 jogos) · final dos intermediários 17:50–18:50 · final C 16:15 no Morumbi. Morumbi e domingo iguais.</p>`;
   if(pre.miss.length){h+=`<p class="mt"><b>Quem é quem na Categoria C?</b></p>`;
     for(const k of pre.miss){const used=Object.values(pre.m||progMap().m);h+=`<p class="note">${PROG.lbl[k]}:</p><div class="chips">${progMap().C.filter(p=>!used.includes(p.id)).map(p=>`<button class="chip" data-a="progmap" data-k="${k}" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>`}}
   else{const M=pre.m;h+=`<p class="note mt">Categoria C: ${['CAM','PAM','PAC'].map(k=>person(M[k]).name.trim()===PROG.lbl[k]?esc(PROG.lbl[k]):`${PROG.lbl[k]} = ${esc(person(M[k]).name)}`).join(' · ')} identificados nas fichas. <button class="lnk" data-a="progremap" style="min-height:32px">corrigir</button></p>`}
@@ -3169,8 +3180,8 @@ Object.assign(ACT,{
   progmap:t=>{S.progMap={...(S.progMap||{}),[t.dataset.k]:t.dataset.id};save();render()},
   progremap:()=>{S.progMap={};save();render()},
   progprop:()=>commit(()=>{S.cfg.prop=!S.cfg.prop},S.cfg.prop?'Critério proporcional desligado: vale o total de vitórias.':'Critério proporcional ligado: vale a média por jogo.'),
-  progrev:()=>{const pre=progPre();if(!pre.ok)return;try{localStorage.setItem('tm-bak-prog4',JSON.stringify(S))}catch(e){}
-    propose({k:'prog',M:pre.m},'Retomada às 11:00 (12/12).',{confirm:true})}});
+  progrev:()=>{const pre=progPre();if(!pre.ok)return;try{localStorage.setItem('tm-bak-prog5',JSON.stringify(S))}catch(e){}
+    propose({k:'prog',M:pre.m},'Programação definitiva das 11:05 (12/12).',{confirm:true})}});
 
 /* ---------- amistosos: sugestão por horário ocioso, sol e chuva; só entram com aprovação ---------- */
 const amiKey=x=>[x.sc,x.d,x.c,x.s,x.a,x.b].join('|');
